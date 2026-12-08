@@ -833,20 +833,21 @@
 
   <script>
     const DOKUMEN_SYARAT = [
-      { id: 'doc_permohonan', label: '1. Surat Permohonan Kredit & Formulir Aplikasi (Bermaterai 10.000)', wajib: true },
-      { id: 'doc_ktp_pemohon', label: '2. Fotocopy KTP Pemohon (Suami / Istri jika sudah menikah)', wajib: true },
-      { id: 'doc_kk_nikah', label: '3. Fotocopy Kartu Keluarga (KK) & Buku Nikah / Akta Cerai', wajib: true },
-      { id: 'doc_foto', label: '4. Pas Foto Berwarna Ukuran 4x6 (Suami & Istri)', wajib: true },
-      { id: 'doc_sk80', label: '5. Fotocopy SK Pegawai 80% (CPNS)', wajib: false },
-      { id: 'doc_sk100', label: '6. Fotocopy SK Pegawai 100% (PNS)', wajib: false },
-      { id: 'doc_sk_akhir', label: '7. Fotocopy SK Terakhir (Pangkat / Gaji Berkala dilegalisir) & Karpeg', wajib: true },
-      { id: 'doc_gaji', label: '8. Slip Perincian Gaji / Daftar Gaji (TTD & Cap Bendahara/Pimpinan)', wajib: true },
-      { id: 'doc_kuasa_gaji', label: '9. Surat Kuasa Potong Gaji kepada Juru Bayar / Bendahara', wajib: true },
-      { id: 'doc_rekom', label: '10. Surat Rekomendasi Kepala Dinas / Instansi (Bermaterai 10.000)', wajib: true },
-      { id: 'doc_tabungan', label: '11. Fotocopy Buku Tabungan Bank Sulteng', wajib: true },
-      { id: 'doc_npwp', label: '12. Fotocopy Kartu NPWP', wajib: true },
-      { id: 'doc_agunan', label: '13. Dokumen Agunan Tambahan (Sertifikat + PBB / BPKB + STNK jika ada)', wajib: false }
-    ];
+  { id: 'doc_permohonan', label: '1. Surat Permohonan Kredit & Formulir Aplikasi (Bermaterai 10.000)', wajib: true },
+  { id: 'doc_ktp_pemohon', label: '2. Fotocopy KTP Pemohon (Suami / Istri jika sudah menikah)', wajib: true },
+  { id: 'doc_kk_nikah', label: '3. Fotocopy Kartu Keluarga (KK) & Buku Nikah / Akta Cerai', wajib: true },
+  { id: 'doc_foto', label: '4. Pas Foto Berwarna Ukuran 4x6 (Suami & Istri)', wajib: true },
+  { id: 'doc_sk80', label: '5. Fotocopy SK Pegawai 80% (CPNS)', wajib: false },
+  { id: 'doc_sk100', label: '6. Fotocopy SK Pegawai 100% (PNS)', wajib: false },
+  { id: 'doc_sk_akhir', label: '7. Fotocopy SK Terakhir (Pangkat / Gaji Berkala dilegalisir) & Karpeg', wajib: true },
+  { id: 'doc_gaji', label: '8. Slip Perincian Gaji / Daftar Gaji (TTD & Cap Bendahara/Pimpinan)', wajib: true },
+  { id: 'doc_kuasa_gaji', label: '9. Surat Kuasa Potong Gaji kepada Juru Bayar / Bendahara', wajib: true },
+  { id: 'doc_rekom', label: '10. Surat Rekomendasi Kepala Dinas / Instansi (Bermaterai 10.000)', wajib: true },
+  { id: 'doc_tabungan', label: '11. Fotocopy Buku Tabungan Bank Sulteng', wajib: true },
+  { id: 'doc_npwp', label: '12. Fotocopy Kartu NPWP', wajib: true },
+  { id: 'doc_agunan', label: '13. Dokumen Agunan Tambahan (Sertifikat + PBB / BPKB + STNK jika ada)', wajib: false },
+  { id: 'doc_formulir_lainnya', label: '14. Berkas Lainnya (Formulir Tambahan / Formulir yang Telah Diisi Pemohon)', wajib: false, isFormulirLainnya: true }
+];
 
     const DEFAULT_SUPABASE_URL = 'https://hefedytazfqhrutzmazr.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_2VtxfezeSsTh1ZLtqnDNqA_k5m19wV0';
