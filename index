@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Form Pengajuan Kredit - PT. Bank Sulteng Cabang Buol</title>
+  <title>E-Form Pengajuan Kredit (Supabase) - PT. Bank Sulteng Cabang Buol</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -27,22 +28,29 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-bold tracking-wide">PT. BANK SULTENG — CABANG BUOL</h1>
-          <p class="text-xs text-amber-100">Sistem Aplikasi Pengajuan Kredit & Verifikasi Dokumen Terpadu</p>
+          <p class="text-xs text-amber-100">Sistem Aplikasi Pengajuan Kredit & Verifikasi Dokumen (Supabase Cloud + Mode Lokal)</p>
         </div>
       </div>
 
-      <!-- MENU SWITCHER PEMOHON VS PETUGAS -->
-      <nav class="flex items-center gap-2 bg-black/20 p-1.5 rounded-xl">
-        <button id="btnNavPemohon" onclick="switchView('pemohon')"
-          class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-red-800 shadow transition">
-          📝 Formulir Pemohon
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="dbStatusBadge" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-black/25 text-amber-200">
+          ⏳ Mengecek Koneksi...
+        </span>
+        <button onclick="openConfigModal()" class="text-xs bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-2 rounded-lg transition">
+          ⚙️ Konfigurasi Supabase
         </button>
-        <button id="btnNavPetugas" onclick="openPetugasLogin()"
-          class="px-4 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5">
-          🛡️ Menu Petugas / Verifikator
-          <span id="badgePending" class="bg-amber-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-        </button>
-      </nav>
+        <nav class="flex items-center gap-1.5 bg-black/20 p-1 rounded-xl">
+          <button id="btnNavPemohon" onclick="switchView('pemohon')"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-red-800 shadow transition">
+            📝 Formulir Pemohon
+          </button>
+          <button id="btnNavPetugas" onclick="openPetugasLogin()"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5">
+            🛡️ Menu Petugas
+            <span id="badgePending" class="bg-amber-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -51,11 +59,10 @@
 
     <!-- ==================== VIEW 1: PORTAL PEMOHON ==================== -->
     <section id="viewPemohon" class="no-print">
-      <!-- Info Banner -->
       <div class="bg-white border-l-4 border-red-700 rounded-xl shadow-sm p-4 mb-6 flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 class="font-bold text-slate-800">Formulir Permohonan Kredit & SLIK Checking</h2>
-          <p class="text-xs text-slate-500">Lengkapi seluruh data sesuai dokumen asli. Tanda (<span class="text-red-600 font-bold">*</span>) wajib diisi.</p>
+          <p class="text-xs text-slate-500">Lengkapi seluruh data sesuai dokumen asli. File yang diunggah akan disimpan ke Supabase Storage (atau LocalStorage jika mode lokal aktif).</p>
         </div>
         <button type="button" onclick="isiContohOtomatis()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300">
           ⚡ Isi Contoh Data (Demo)
@@ -88,7 +95,7 @@
 
       <form id="creditForm" onsubmit="submitApplication(event)" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
 
-        <!-- STEP 1: DATA PRIBADI & KELUARGA -->
+        <!-- STEP 1 -->
         <div id="step1" class="step-panel space-y-6">
           <h3 class="text-base font-bold text-red-800 border-b pb-2">A. Informasi Calon Debitur & Identitas Pribadi</h3>
 
@@ -260,7 +267,6 @@
             </div>
           </div>
 
-          <!-- Blok Pasangan -->
           <div id="blokPasangan" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border">
             <div>
               <label class="block text-xs font-semibold mb-1">Nama Pasangan (Suami/Istri)</label>
@@ -288,7 +294,6 @@
             </div>
           </div>
 
-          <!-- Kontak Darurat -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-amber-50/60 p-4 rounded-xl border border-amber-200">
             <div class="md:col-span-3 text-xs font-bold text-amber-900">Kontak Keluarga Dekat yang Tidak Serumah (Untuk Keperluan Mendadak) *</div>
             <div>
@@ -309,7 +314,7 @@
               <input type="tel" name="hpDarurat" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div class="md:col-span-3">
-              <label class="block text-xs font-semibold mb-1">Alamat Lengkap Keluarga (Kelurahan, Kecamatan, Kab/Kota, Kode Pos)</label>
+              <label class="block text-xs font-semibold mb-1">Alamat Lengkap Keluarga</label>
               <input type="text" name="alamatDarurat" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
           </div>
@@ -321,13 +326,13 @@
           </div>
         </div>
 
-        <!-- STEP 2: DATA PEKERJAAN, PENGAJUAN KREDIT & AGUNAN -->
+        <!-- STEP 2 -->
         <div id="step2" class="step-panel hidden space-y-6">
           <h3 class="text-base font-bold text-red-800 border-b pb-2">D. Data Pekerjaan & Penghasilan</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-semibold mb-1">Nama Instansi / Kantor Tempat Bekerja <span class="text-red-600">*</span></label>
-              <input type="text" name="namaInstansi" required placeholder="Contoh: Disdukcapil Kab. Buol" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <label class="block text-xs font-semibold mb-1">Nama Instansi / Kantor <span class="text-red-600">*</span></label>
+              <input type="text" name="namaInstansi" required class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">NIP / NRP <span class="text-red-600">*</span></label>
@@ -335,7 +340,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Pangkat / Golongan</label>
-              <input type="text" name="pangkatGolongan" placeholder="Contoh: Penata Muda Tk. I / III.b" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="text" name="pangkatGolongan" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Jabatan <span class="text-red-600">*</span></label>
@@ -359,7 +364,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Mulai Bekerja (TMT) & Lama Bekerja</label>
-              <input type="text" name="lamaBekerja" placeholder="Contoh: TMT 2019 (7 Tahun)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="text" name="lamaBekerja" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Usia Pensiun Instansi (Tahun)</label>
@@ -375,11 +380,11 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Gaji / Penghasilan Bersih Per Bulan (Rp) <span class="text-red-600">*</span></label>
-              <input type="number" name="gajiBersih" required placeholder="Contoh: 4500000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="number" name="gajiBersih" required class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Penghasilan Kotor Per Tahun (Rp)</label>
-              <input type="number" name="penghasilanKotorTahun" placeholder="Contoh: 65000000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="number" name="penghasilanKotorTahun" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
           </div>
 
@@ -398,11 +403,11 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Jumlah Permohonan Kredit (Rp) <span class="text-red-600">*</span></label>
-              <input type="number" name="jumlahKredit" required placeholder="Contoh: 100000000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="number" name="jumlahKredit" required class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Jangka Waktu Pinjaman (Bulan) <span class="text-red-600">*</span></label>
-              <input type="number" name="jangkaWaktu" required placeholder="Contoh: 60" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <input type="number" name="jangkaWaktu" required class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Tujuan Penggunaan Kredit</label>
@@ -421,8 +426,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">Besar Kredit Sebelumnya (Jika ada)</label>
-              <input type="number" name="kreditSebelumnya" placeholder="0" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <label class="block text-xs font-semibold mb-1">Besar Kredit Sebelumnya</label>
+              <input type="number" name="kreditSebelumnya" class="w-full border rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">No. Rekening / PK Kredit Lama</label>
@@ -434,7 +439,7 @@
             </div>
           </div>
 
-          <h3 class="text-base font-bold text-red-800 border-b pb-2 pt-2">F. Data Agunan / Jaminan (SK / Sertifikat / Kendaraan)</h3>
+          <h3 class="text-base font-bold text-red-800 border-b pb-2 pt-2">F. Data Agunan / Jaminan</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border">
             <div>
               <label class="block text-xs font-semibold mb-1">Jenis Jaminan Utama</label>
@@ -448,16 +453,16 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">Nomor SK / No. Sertifikat / No. BPKB</label>
-              <input type="text" name="nomorAgunan" placeholder="Contoh: 813/124/BKD/2020" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <label class="block text-xs font-semibold mb-1">Nomor SK / Sertifikat / BPKB</label>
+              <input type="text" name="nomorAgunan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Atas Nama Pemilik Agunan</label>
               <input type="text" name="atasNamaAgunan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div class="md:col-span-3">
-              <label class="block text-xs font-semibold mb-1">Detail Tambahan Agunan (Luas Tanah/IMB/Lokasi atau Merek/No. Polisi/No. Rangka Kendaraan jika ada)</label>
-              <input type="text" name="detailAgunan" placeholder="Isi jika menggunakan agunan tambahan tanah/bangunan/kendaraan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <label class="block text-xs font-semibold mb-1">Detail Tambahan Agunan</label>
+              <input type="text" name="detailAgunan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
           </div>
 
@@ -471,35 +476,34 @@
           </div>
         </div>
 
-        <!-- STEP 3: SURAT REKOMENDASI & SLIK CHECKING -->
+        <!-- STEP 3 -->
         <div id="step3" class="step-panel hidden space-y-6">
-          <h3 class="text-base font-bold text-red-800 border-b pb-2">G. Data Pejabat Pemberi Surat Rekomendasi (Kepala Dinas / Instansi)</h3>
-          <p class="text-xs text-slate-500">Data ini otomatis digabungkan dengan biodata Anda untuk mencetak draf Surat Rekomendasi Instansi bermaterai Rp 10.000.</p>
+          <h3 class="text-base font-bold text-red-800 border-b pb-2">G. Data Pejabat Pemberi Surat Rekomendasi</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border">
             <div>
-              <label class="block text-xs font-semibold mb-1">Nama Kepala Dinas / Pimpinan Instansi <span class="text-red-600">*</span></label>
-              <input type="text" name="namaPimpinan" required placeholder="Lengkap dengan gelar" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <label class="block text-xs font-semibold mb-1">Nama Kepala Dinas / Pimpinan <span class="text-red-600">*</span></label>
+              <input type="text" name="namaPimpinan" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">NIP Pimpinan Instansi <span class="text-red-600">*</span></label>
+              <label class="block text-xs font-semibold mb-1">NIP Pimpinan <span class="text-red-600">*</span></label>
               <input type="text" name="nipPimpinan" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Jabatan Pimpinan <span class="text-red-600">*</span></label>
-              <input type="text" name="jabatanPimpinan" required placeholder="Contoh: Kepala Dinas Kependudukan dan Pencatatan Sipil" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <input type="text" name="jabatanPimpinan" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">Instansi Pimpinan</label>
-              <input type="text" name="instansiPimpinan" placeholder="Contoh: Pemerintah Kabupaten Buol" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <input type="text" name="instansiPimpinan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
           </div>
 
-          <h3 class="text-base font-bold text-red-800 border-b pb-2 pt-2">H. Formulir Permohonan Informasi Debitur / SLIK Checking OJK</h3>
+          <h3 class="text-base font-bold text-red-800 border-b pb-2 pt-2">H. Formulir Permohonan Informasi Debitur / SLIK Checking</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold mb-1">Jenis Checking yang Dimohonkan</label>
+              <label class="block text-xs font-semibold mb-1">Jenis Checking</label>
               <div class="space-y-1.5 text-xs bg-slate-50 p-3 rounded-lg border">
-                <label class="flex items-center gap-2"><input type="checkbox" name="slikJenis" value="IDI" checked /> Informasi Debitur Individual (IDI) / SLIK OJK</label>
+                <label class="flex items-center gap-2"><input type="checkbox" name="slikJenis" value="IDI" checked /> Informasi Debitur Individual (IDI)</label>
                 <label class="flex items-center gap-2"><input type="checkbox" name="slikJenis" value="DHBI" checked /> Daftar Hitam Bank Indonesia (DHBI) / DHN</label>
                 <label class="flex items-center gap-2"><input type="checkbox" name="slikJenis" value="BWCCS" checked /> Bank Wide Credit Checking System (BWCCS)</label>
               </div>
@@ -512,9 +516,6 @@
                 <option value="03 Monitoring Debitur Existing">03 - Monitoring Debitur Existing</option>
                 <option value="04 Melayani Permintaan Debitur">04 - Melayani Permintaan Debitur</option>
               </select>
-              <p class="text-[11px] text-slate-500 mt-2">
-                * Data fasilitas pinjaman yang diberikan akan dilaporkan oleh PT. Bank Sulteng kepada OJK melalui SLIK.
-              </p>
             </div>
           </div>
 
@@ -528,21 +529,19 @@
           </div>
         </div>
 
-        <!-- STEP 4: UPLOAD BERKAS PERSYARATAN -->
+        <!-- STEP 4: UPLOAD BERKAS -->
         <div id="step4" class="step-panel hidden space-y-4">
           <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2">
             <div>
               <h3 class="text-base font-bold text-red-800">I. Checklist & Upload Dokumen Persyaratan</h3>
-              <p class="text-xs text-slate-500">Unggah hasil scan/foto dokumen (PDF, JPG, PNG — Maks. 2MB per file untuk demo lokal).</p>
+              <p class="text-xs text-slate-500">Format: PDF, JPG, JPEG, PNG (Maks. 5 MB per file). File diunggah langsung ke Supabase Storage saat dikirim.</p>
             </div>
             <span class="text-xs bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-lg font-medium">
-              Catatan Fisik: Berkas asli dibawa saat realisasi + Map Snelhekter Plastik Kuning
+              Berkas Fisik: Map Snelhekter Plastik Kuning
             </span>
           </div>
 
-          <div id="checklistUploadContainer" class="divide-y border rounded-xl overflow-hidden">
-            <!-- Di-render dinamis oleh JS -->
-          </div>
+          <div id="checklistUploadContainer" class="divide-y border rounded-xl overflow-hidden"></div>
 
           <div class="flex justify-between pt-4">
             <button type="button" onclick="goStep(3)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
@@ -554,33 +553,34 @@
           </div>
         </div>
 
-        <!-- STEP 5: PERNYATAAN & SUBMIT -->
+        <!-- STEP 5: SUBMIT -->
         <div id="step5" class="step-panel hidden space-y-6">
           <h3 class="text-base font-bold text-red-800 border-b pb-2">J. Surat Pernyataan & Kuasa Pemohon Kredit</h3>
-
           <div class="bg-slate-50 p-5 rounded-xl border text-xs leading-relaxed space-y-2 text-slate-700">
-            <p class="font-bold text-slate-900">Sehubungan dengan data/informasi serta dokumen-dokumen yang saya berikan, dengan ini saya selaku pemohon kredit menyatakan sebagai berikut:</p>
+            <p class="font-bold text-slate-900">Dengan ini saya selaku pemohon kredit menyatakan:</p>
             <ol class="list-decimal pl-5 space-y-1.5">
-              <li>Bahwa semua informasi dalam formulir aplikasi ini telah saya isi dengan lengkap dan sebenar-benarnya. Dengan ini saya memberikan persetujuan dan kuasa kepada <strong>BANK SULTENG</strong> untuk memperoleh referensi dari sumber manapun seperti SLIK, dll dengan cara yang dianggap layak oleh BANK SULTENG.</li>
-              <li>Apabila permohonan saya disetujui, saya akan tunduk dan terikat pada ketentuan dan syarat-syarat yang dikeluarkan oleh BANK SULTENG.</li>
-              <li>BANK SULTENG berhak untuk menolak permohonan saya dengan tanpa harus/kewajiban untuk menunjukkan alasan-alasan penolakan.</li>
-              <li>Semua dokumen pendukung yang telah saya serahkan kepada BANK SULTENG tidak akan saya tarik kembali.</li>
-              <li>Saya akan memberikan informasi terbaru apabila ada perubahan data dalam aplikasi ini sehubungan dengan permohonan kredit tersebut.</li>
+              <li>Semua informasi dalam formulir aplikasi ini telah saya isi dengan lengkap dan sebenar-benarnya serta memberikan kuasa kepada <strong>BANK SULTENG</strong> untuk mengecek SLIK / referensi lainnya.</li>
+              <li>Apabila permohonan saya disetujui, saya akan tunduk dan terikat pada ketentuan dan syarat-syarat yang dikeluarkan oleh <strong>BANK SULTENG</strong>.</li>
+              <li><strong>BANK SULTENG</strong> berhak menolak permohonan saya tanpa kewajiban menunjukkan alasan penolakan.</li>
+              <li>Dokumen pendukung yang telah diserahkan kepada <strong>BANK SULTENG</strong> tidak akan ditarik kembali.</li>
+              <li>Saya akan memberikan informasi terbaru apabila ada perubahan data dalam aplikasi ini.</li>
             </ol>
           </div>
 
           <label class="flex items-start gap-3 p-4 bg-amber-50 border border-amber-300 rounded-xl cursor-pointer">
             <input type="checkbox" id="chkSetuju" required class="mt-1 w-4 h-4 accent-red-700" />
             <span class="text-xs font-semibold text-slate-800">
-              Saya menyetujui seluruh pernyataan di atas, memastikan data yang diisi benar, dan bersedia melakukan pendaftaran Mobile Banking Bank Sulteng sebagai bagian dari persyaratan kredit.
+              Saya menyetujui seluruh pernyataan di atas dan bersedia melakukan pendaftaran Mobile Banking Bank Sulteng.
             </span>
           </label>
+
+          <div id="uploadProgressBox" class="hidden bg-blue-50 border border-blue-200 text-blue-900 text-xs p-3 rounded-xl font-semibold"></div>
 
           <div class="flex justify-between pt-2">
             <button type="button" onclick="goStep(4)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
               ← Kembali
             </button>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl text-sm shadow-lg">
+            <button type="submit" id="btnSubmitForm" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl text-sm shadow-lg">
               ✅ Kirim Permohonan Kredit Sekarang
             </button>
           </div>
@@ -589,15 +589,18 @@
       </form>
     </section>
 
-    <!-- ==================== VIEW 2: PORTAL PETUGAS / VERIFIKATOR ==================== -->
+    <!-- ==================== VIEW 2: PORTAL PETUGAS ==================== -->
     <section id="viewPetugas" class="hidden no-print space-y-6">
       <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap justify-between items-center gap-4 shadow">
         <div>
           <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">Dashboard Internal Bank Sulteng Cabang Buol</span>
           <h2 class="text-xl font-bold">Verifikasi & Validasi Permohonan Kredit</h2>
         </div>
-        <div class="flex items-center gap-2">
-          <input type="text" id="searchInput" onkeyup="renderPetugasTable()" placeholder="Cari Nama / NIK / No. Reg..." class="px-3 py-2 rounded-lg text-slate-900 text-xs w-56" />
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadApplications()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+            🔄 Refresh Data
+          </button>
+          <input type="text" id="searchInput" onkeyup="renderPetugasTable()" placeholder="Cari Nama / NIK / No. Reg..." class="px-3 py-2 rounded-lg text-slate-900 text-xs w-52" />
           <select id="filterStatus" onchange="renderPetugasTable()" class="px-3 py-2 rounded-lg text-slate-900 text-xs">
             <option value="ALL">Semua Status</option>
             <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
@@ -608,7 +611,6 @@
         </div>
       </div>
 
-      <!-- Tabel Daftar Pengajuan -->
       <div class="bg-white rounded-2xl shadow border border-slate-200 overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -622,14 +624,12 @@
               <th class="p-3.5 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody id="tbodyPengajuan" class="divide-y">
-            <!-- Di-render dinamis -->
-          </tbody>
+          <tbody id="tbodyPengajuan" class="divide-y"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- ==================== MODAL DETAIL VERIFIKASI PETUGAS ==================== -->
+    <!-- ==================== MODAL VERIFIKASI PETUGAS ==================== -->
     <div id="modalVerifikasi" class="fixed inset-0 bg-black/60 hidden z-50 overflow-y-auto p-4 no-print">
       <div class="bg-white max-w-5xl mx-auto rounded-2xl shadow-2xl overflow-hidden my-6">
         <div class="bg-red-800 text-white px-6 py-4 flex justify-between items-center">
@@ -644,27 +644,106 @@
             <button onclick="closeModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
           </div>
         </div>
+        <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto" id="modalBodyContent"></div>
+      </div>
+    </div>
 
-        <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto" id="modalBodyContent">
-          <!-- Isi detail & form validasi petugas -->
+    <!-- ==================== MODAL KONFIGURASI SUPABASE & SQL ==================== -->
+    <div id="modalConfig" class="fixed inset-0 bg-black/60 hidden z-50 overflow-y-auto p-4 no-print">
+      <div class="bg-white max-w-3xl mx-auto rounded-2xl shadow-2xl overflow-hidden my-8">
+        <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-base">Konfigurasi Supabase (Database + Storage)</h3>
+            <p class="text-xs text-slate-300">Hubungkan ke project Supabase Anda atau biarkan kosong untuk Mode Lokal (Browser).</p>
+          </div>
+          <button onclick="closeConfigModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
+        </div>
+        <div class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold mb-1">Supabase Project URL</label>
+              <input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Supabase Anon / Public Key</label>
+              <input type="text" id="cfgKey" placeholder="eyJhbGciOi..." class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Nama Bucket Storage</label>
+              <input type="text" id="cfgBucket" value="berkas-kredit-banksulteng" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">PIN Akses Menu Petugas</label>
+              <input type="text" id="cfgPin" value="1234" class="w-full border rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button onclick="resetSupabaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg">
+              Gunakan Mode Lokal Saja
+            </button>
+            <button onclick="saveSupabaseConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-lg">
+              💾 Simpan & Hubungkan Supabase
+            </button>
+          </div>
+
+          <div class="pt-3 border-t">
+            <p class="font-bold text-slate-800 mb-1.5">Skrip SQL Setup Tabel & Bucket Storage (Jalankan di Supabase SQL Editor):</p>
+            <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl overflow-x-auto text-[11px] leading-relaxed">
+-- 1. Tabel Pengajuan Kredit Bank Sulteng
+create table if not exists public.pengajuan_kredit (
+  id text primary key,
+  created_at timestamptz default now(),
+  tanggal_pengajuan text,
+  nama_lengkap text,
+  nik text,
+  nip text,
+  nama_instansi text,
+  jumlah_kredit bigint default 0,
+  status_verifikasi text default 'Menunggu Verifikasi',
+  catatan_petugas text default '',
+  payload jsonb not null,
+  files jsonb not null default '{}'::jsonb,
+  internal_bank jsonb not null default '{}'::jsonb
+);
+
+alter table public.pengajuan_kredit enable row level security;
+
+create policy "Allow public insert pengajuan" on public.pengajuan_kredit
+  for insert to anon, authenticated with check (true);
+
+create policy "Allow public read update pengajuan" on public.pengajuan_kredit
+  for select to anon, authenticated using (true);
+
+create policy "Allow public update pengajuan" on public.pengajuan_kredit
+  for update to anon, authenticated using (true);
+
+-- 2. Bucket Storage Berkas Kredit
+insert into storage.buckets (id, name, public)
+values ('berkas-kredit-banksulteng', 'berkas-kredit-banksulteng', true)
+on conflict (id) do nothing;
+
+create policy "Allow public upload berkas" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = 'berkas-kredit-banksulteng');
+
+create policy "Allow public read berkas" on storage.objects
+  for select to anon, authenticated using (bucket_id = 'berkas-kredit-banksulteng');
+            </pre>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== AREA CETAK FORMULIR RESMI (PRINT ONLY) ==================== -->
-    <section id="printArea" class="hidden print-only">
-      <!-- Diisi dinamis saat petugas klik Cetak Formulir -->
-    </section>
+    <!-- ==================== AREA CETAK FORMULIR RESMI ==================== -->
+    <section id="printArea" class="hidden print-only"></section>
 
   </main>
 
-  <!-- FOOTER -->
   <footer class="bg-slate-800 text-slate-300 text-xs py-4 px-4 text-center no-print">
     PT. Bank Pembangunan Daerah Sulawesi Tengah (Bank Sulteng) — Kantor Cabang Buol • Jl. Hasanuddin No. 20 Palu (Pusat)
   </footer>
 
   <script>
-    // DAFTAR PERSYARATAN DOKUMEN SESUAI PDF HALAMAN 1, 4, 5
     const DOKUMEN_SYARAT = [
       { id: 'doc_ktp', label: '1. Fotocopy KTP Pemohon & Pasangan (Suami/Istri)', wajib: true },
       { id: 'doc_kk', label: '2. Fotocopy Kartu Keluarga (KK)', wajib: true },
@@ -681,14 +760,84 @@
       { id: 'doc_agunan', label: '13. Dokumen Agunan Tambahan (Sertifikat + PBB / BPKB + STNK jika ada)', wajib: false }
     ];
 
-    let uploadedFilesMap = {};
+    let selectedFilesMap = {};
     let currentEditingId = null;
+    let applicationsCache = [];
+    let supabaseClient = null;
 
-    // INISIALISASI HALAMAN
-    document.addEventListener('DOMContentLoaded', () => {
+    function getConfig() {
+      return JSON.parse(localStorage.getItem('bs_buol_supabase_cfg') || JSON.stringify({
+        url: '',
+        anonKey: '',
+        bucket: 'berkas-kredit-banksulteng',
+        pin: '1234'
+      }));
+    }
+
+    function initSupabase() {
+      const cfg = getConfig();
+      const badge = document.getElementById('dbStatusBadge');
+      if (cfg.url && cfg.anonKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          badge.textContent = '☁️ Supabase Cloud Aktif';
+          badge.className = 'text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-300/40 text-emerald-100';
+          return true;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      supabaseClient = null;
+      badge.textContent = '💾 Mode Lokal (Browser)';
+      badge.className = 'text-[11px] font-bold px-3 py-1.5 rounded-lg bg-black/25 text-amber-200';
+      return false;
+    }
+
+    function openConfigModal() {
+      const cfg = getConfig();
+      document.getElementById('cfgUrl').value = cfg.url || '';
+      document.getElementById('cfgKey').value = cfg.anonKey || '';
+      document.getElementById('cfgBucket').value = cfg.bucket || 'berkas-kredit-banksulteng';
+      document.getElementById('cfgPin').value = cfg.pin || '1234';
+      document.getElementById('modalConfig').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('modalConfig').classList.add('hidden');
+    }
+
+    async function saveSupabaseConfig() {
+      const cfg = {
+        url: document.getElementById('cfgUrl').value.trim(),
+        anonKey: document.getElementById('cfgKey').value.trim(),
+        bucket: document.getElementById('cfgBucket').value.trim() || 'berkas-kredit-banksulteng',
+        pin: document.getElementById('cfgPin').value.trim() || '1234'
+      };
+      localStorage.setItem('bs_buol_supabase_cfg', JSON.stringify(cfg));
+      initSupabase();
+      closeConfigModal();
+      await loadApplications();
+      alert('✅ Konfigurasi disimpan!');
+    }
+
+    async function resetSupabaseConfig() {
+      localStorage.setItem('bs_buol_supabase_cfg', JSON.stringify({
+        url: '',
+        anonKey: '',
+        bucket: 'berkas-kredit-banksulteng',
+        pin: '1234'
+      }));
+      initSupabase();
+      closeConfigModal();
+      await loadApplications();
+      alert('💾 Beralih ke Mode Lokal (LocalStorage).');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
       renderUploadChecklist();
-      seedDemoDataIfEmpty();
-      updateBadge();
+      seedLocalDemoIfEmpty();
+      initSupabase();
+      await loadApplications();
     });
 
     function renderUploadChecklist() {
@@ -700,43 +849,37 @@
             <div id="status_${doc.id}" class="text-[11px] text-slate-400 mt-0.5">Belum ada file dipilih (Status: Tidak Ada)</div>
           </div>
           <div class="flex items-center gap-2">
-            <input type="file" id="file_${doc.id}" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event, '${doc.id}')"
+            <input type="file" id="file_${doc.id}" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event, '${doc.id}')"
               class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
           </div>
         </div>
       `).join('');
     }
 
-    function handleFileUpload(event, docId) {
+    function handleFileSelect(event, docId) {
       const file = event.target.files[0];
       const statusEl = document.getElementById(`status_${docId}`);
       if (!file) {
-        delete uploadedFilesMap[docId];
+        delete selectedFilesMap[docId];
         statusEl.innerHTML = 'Belum ada file dipilih (Status: Tidak Ada)';
         statusEl.className = 'text-[11px] text-slate-400 mt-0.5';
         return;
       }
-      if (file.size > 2.5 * 1024 * 1024) {
-        alert('Ukuran file melebihi 2.5 MB. Silakan kompres file terlebih dahulu.');
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Ukuran file melebihi 5 MB. Silakan pilih file yang lebih kecil.');
         event.target.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        uploadedFilesMap[docId] = {
-          name: file.name,
-          type: file.type,
-          dataUrl: e.target.result,
-          verified: false,
-          jenisFisik: 'COPY'
-        };
-        statusEl.innerHTML = `✅ Terunggah: <strong>${file.name}</strong> (Status: ADA)`;
-        statusEl.className = 'text-[11px] text-emerald-700 mt-0.5';
+      selectedFilesMap[docId] = {
+        rawFile: file,
+        name: file.name,
+        type: file.type,
+        verified: false
       };
-      reader.readAsDataURL(file);
+      statusEl.innerHTML = `📎 File siap diunggah: <strong>${file.name}</strong> (${(file.size / 1024).toFixed(0)} KB)`;
+      statusEl.className = 'text-[11px] text-emerald-700 mt-0.5';
     }
 
-    // NAVIGASI STEP FORMULIR
     function goStep(stepNum) {
       document.querySelectorAll('.step-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById(`step${stepNum}`).classList.remove('hidden');
@@ -759,7 +902,6 @@
       document.getElementById('blokPasangan').style.display = (val === '1-Kawin') ? 'grid' : 'none';
     }
 
-    // SWITCH VIEW PEMOHON <-> PETUGAS
     function switchView(view) {
       const vPemohon = document.getElementById('viewPemohon');
       const vPetugas = document.getElementById('viewPetugas');
@@ -769,91 +911,209 @@
       if (view === 'pemohon') {
         vPemohon.classList.remove('hidden');
         vPetugas.classList.add('hidden');
-        bPemohon.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-red-800 shadow transition';
-        bPetugas.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5';
+        bPemohon.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-red-800 shadow transition';
+        bPetugas.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5';
       } else {
         vPemohon.classList.add('hidden');
         vPetugas.classList.remove('hidden');
-        bPetugas.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-red-800 shadow transition flex items-center gap-1.5';
-        bPemohon.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-white hover:bg-white/10 transition';
-        renderPetugasTable();
+        bPetugas.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-red-800 shadow transition flex items-center gap-1.5';
+        bPemohon.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition';
+        loadApplications();
       }
     }
 
     function openPetugasLogin() {
-      const pin = prompt('Masukkan PIN Petugas Bank Sulteng (Default Demo: 1234):');
-      if (pin === '1234') {
+      const cfg = getConfig();
+      const pin = prompt('Masukkan PIN Petugas Bank Sulteng:');
+      if (pin === (cfg.pin || '1234')) {
         switchView('petugas');
       } else if (pin !== null) {
-        alert('PIN salah! Gunakan 1234 untuk akses demo.');
+        alert('PIN salah!');
       }
     }
 
-    // DATABASE LOCALSTORAGE HELPER
-    function getApplications() {
-      return JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function saveApplications(list) {
-      localStorage.setItem('bs_buol_applications', JSON.stringify(list));
+    async function uploadAllSelectedFiles(regNo) {
+      const cfg = getConfig();
+      const finalFiles = {};
+      const entries = Object.entries(selectedFilesMap);
+
+      for (let i = 0; i < entries.length; i++) {
+        const [docId, item] = entries[i];
+        const progressBox = document.getElementById('uploadProgressBox');
+        progressBox.classList.remove('hidden');
+        progressBox.textContent = `⏳ Mengunggah berkas (${i + 1}/${entries.length}): ${item.name}...`;
+
+        if (supabaseClient) {
+          const safeName = item.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storagePath = `${regNo}/${docId}_${Date.now()}_${safeName}`;
+
+          const { error: uploadErr } = await supabaseClient.storage
+            .from(cfg.bucket)
+            .upload(storagePath, item.rawFile, { upsert: true });
+
+          if (uploadErr) {
+            throw new Error(`Gagal upload ${item.name}: ${uploadErr.message}`);
+          }
+
+          const { data: pubUrlData } = supabaseClient.storage
+            .from(cfg.bucket)
+            .getPublicUrl(storagePath);
+
+          finalFiles[docId] = {
+            name: item.name,
+            type: item.type,
+            storagePath,
+            url: pubUrlData.publicUrl,
+            verified: false
+          };
+        } else {
+          const dataUrl = await fileToDataUrl(item.rawFile);
+          finalFiles[docId] = {
+            name: item.name,
+            type: item.type,
+            url: dataUrl,
+            verified: false
+          };
+        }
+      }
+
+      return finalFiles;
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
+      const btnSubmit = document.getElementById('btnSubmitForm');
+      const progressBox = document.getElementById('uploadProgressBox');
+
+      try {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = '⏳ Memproses & Mengunggah...';
+
+        const formData = new FormData(e.target);
+        const dataObj = Object.fromEntries(formData.entries());
+        dataObj.slikJenis = formData.getAll('slikJenis');
+
+        const regNo = 'REG-BUOL-' + Date.now().toString().slice(-6);
+        const tanggalPengajuan = new Date().toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'long', year: 'numeric'
+        });
+
+        const uploadedFiles = await uploadAllSelectedFiles(regNo);
+
+        const newRecord = {
+          id: regNo,
+          tanggalPengajuan,
+          data: dataObj,
+          files: uploadedFiles,
+          statusVerifikasi: 'Menunggu Verifikasi',
+          catatanPetugas: '',
+          internalBank: {
+            noCif: '',
+            namaAo: '',
+            hubunganBank: 'Tidak Terkait',
+            melanggarBmpk: 'Tidak',
+            melampauiBwmk: 'Tidak',
+            noRegisterSlik: '',
+            yangMenerima: '',
+            analisKredit: '',
+            pemimpinSeksi: ''
+          }
+        };
+
+        if (supabaseClient) {
+          const { error: dbErr } = await supabaseClient
+            .from('pengajuan_kredit')
+            .insert({
+              id: newRecord.id,
+              tanggal_pengajuan: newRecord.tanggalPengajuan,
+              nama_lengkap: dataObj.namaLengkap,
+              nik: dataObj.nik,
+              nip: dataObj.nip || '',
+              nama_instansi: dataObj.namaInstansi || '',
+              jumlah_kredit: Number(dataObj.jumlahKredit || 0),
+              status_verifikasi: newRecord.statusVerifikasi,
+              catatan_petugas: '',
+              payload: dataObj,
+              files: uploadedFiles,
+              internal_bank: newRecord.internalBank
+            });
+          if (dbErr) throw new Error(`Gagal menyimpan ke database: ${dbErr.message}`);
+        } else {
+          const localList = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+          localList.unshift(newRecord);
+          localStorage.setItem('bs_buol_applications', JSON.stringify(localList));
+        }
+
+        progressBox.classList.add('hidden');
+        alert(`✅ Permohonan Berhasil Dikirim!
+
+Nomor Registrasi: ${regNo}
+Silakan bawa berkas fisik menggunakan Map Snelhekter Kuning ke PT. Bank Sulteng Cabang Buol.`);
+
+        e.target.reset();
+        selectedFilesMap = {};
+        renderUploadChecklist();
+        goStep(1);
+        await loadApplications();
+      } catch (err) {
+        console.error(err);
+        alert('❌ Terjadi kesalahan: ' + err.message);
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = '✅ Kirim Permohonan Kredit Sekarang';
+      }
+    }
+
+    async function loadApplications() {
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('pengajuan_kredit')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          applicationsCache = data.map(row => ({
+            id: row.id,
+            tanggalPengajuan: row.tanggal_pengajuan,
+            data: row.payload || {},
+            files: row.files || {},
+            statusVerifikasi: row.status_verifikasi || 'Menunggu Verifikasi',
+            catatanPetugas: row.catatan_petugas || '',
+            internalBank: row.internal_bank || {}
+          }));
+        }
+      } else {
+        applicationsCache = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+      }
+
       updateBadge();
+      renderPetugasTable();
     }
 
     function updateBadge() {
-      const apps = getApplications();
-      const pending = apps.filter(a => a.statusVerifikasi === 'Menunggu Verifikasi').length;
+      const pending = applicationsCache.filter(a => a.statusVerifikasi === 'Menunggu Verifikasi').length;
       document.getElementById('badgePending').textContent = pending;
     }
 
-    // SUBMIT FORMULIR PEMOHON
-    function submitApplication(e) {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const dataObj = Object.fromEntries(formData.entries());
-      dataObj.slikJenis = formData.getAll('slikJenis');
-
-      const regNo = 'REG-BUOL-' + Date.now().toString().slice(-6);
-      const newApp = {
-        id: regNo,
-        tanggalPengajuan: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
-        data: dataObj,
-        files: uploadedFilesMap,
-        statusVerifikasi: 'Menunggu Verifikasi',
-        catatanPetugas: '',
-        internalBank: {
-          noCif: '',
-          namaAo: '',
-          hubunganBank: 'Tidak Terkait',
-          melanggarBmpk: 'Tidak',
-          melampauiBwmk: 'Tidak',
-          noRegisterSlik: '',
-          yangMenerima: '',
-          analisKredit: '',
-          pemimpinSeksi: ''
-        }
-      };
-
-      const apps = getApplications();
-      apps.unshift(newApp);
-      saveApplications(apps);
-
-      alert(`✅ Permohonan Berhasil Dikirim!\n\nNomor Registrasi Anda: ${regNo}\nSilakan serahkan berkas fisik menggunakan Map Snelhekter Kuning ke PT. Bank Sulteng Cabang Buol untuk proses realisasi.`);
-      e.target.reset();
-      uploadedFilesMap = {};
-      renderUploadChecklist();
-      goStep(1);
-    }
-
-    // RENDER TABEL PETUGAS
     function renderPetugasTable() {
       const tbody = document.getElementById('tbodyPengajuan');
-      const keyword = document.getElementById('searchInput').value.toLowerCase();
-      const filterStatus = document.getElementById('filterStatus').value;
+      const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const filterStatus = document.getElementById('filterStatus')?.value || 'ALL';
 
-      let apps = getApplications().filter(app => {
-        const matchSearch = app.data.namaLengkap.toLowerCase().includes(keyword) ||
-                            app.data.nik.includes(keyword) ||
-                            app.id.toLowerCase().includes(keyword);
+      const apps = applicationsCache.filter(app => {
+        const d = app.data || {};
+        const matchSearch = (d.namaLengkap || '').toLowerCase().includes(keyword) ||
+                            (d.nik || '').includes(keyword) ||
+                            (app.id || '').toLowerCase().includes(keyword);
         const matchStatus = (filterStatus === 'ALL') || (app.statusVerifikasi === filterStatus);
         return matchSearch && matchStatus;
       });
@@ -864,6 +1124,7 @@
       }
 
       tbody.innerHTML = apps.map(app => {
+        const d = app.data || {};
         const fileCount = Object.keys(app.files || {}).length;
         let badgeColor = 'bg-amber-100 text-amber-800';
         if (app.statusVerifikasi === 'Tervalidasi / Lolos') badgeColor = 'bg-emerald-100 text-emerald-800';
@@ -874,19 +1135,19 @@
           <tr class="hover:bg-slate-50">
             <td class="p-3.5">
               <div class="font-bold text-red-800">${app.id}</div>
-              <div class="text-[11px] text-slate-400">${app.tanggalPengajuan}</div>
+              <div class="text-[11px] text-slate-400">${app.tanggalPengajuan || '-'}</div>
             </td>
             <td class="p-3.5">
-              <div class="font-bold">${app.data.namaLengkap} ${app.data.gelarPendidikan ? ', ' + app.data.gelarPendidikan : ''}</div>
-              <div class="text-[11px] text-slate-500">NIK: ${app.data.nik} | NIP: ${app.data.nip || '-'}</div>
+              <div class="font-bold">${d.namaLengkap || '-'} ${d.gelarPendidikan ? ', ' + d.gelarPendidikan : ''}</div>
+              <div class="text-[11px] text-slate-500">NIK: ${d.nik || '-'} | NIP: ${d.nip || '-'}</div>
             </td>
             <td class="p-3.5">
-              <div class="font-semibold">${app.data.namaInstansi}</div>
-              <div class="text-[11px] text-slate-500">${app.data.jenisDebitur} • ${app.data.jenisPermohonan}</div>
+              <div class="font-semibold">${d.namaInstansi || '-'}</div>
+              <div class="text-[11px] text-slate-500">${d.jenisDebitur || '-'} • ${d.jenisPermohonan || '-'}</div>
             </td>
             <td class="p-3.5">
-              <div class="font-bold text-slate-800">Rp ${Number(app.data.jumlahKredit).toLocaleString('id-ID')}</div>
-              <div class="text-[11px] text-slate-500">Tenor: ${app.data.jangkaWaktu} Bulan</div>
+              <div class="font-bold text-slate-800">Rp ${Number(d.jumlahKredit || 0).toLocaleString('id-ID')}</div>
+              <div class="text-[11px] text-slate-500">Tenor: ${d.jangkaWaktu || '-'} Bulan</div>
             </td>
             <td class="p-3.5">
               <span class="px-2.5 py-1 rounded-full bg-slate-100 font-semibold">${fileCount} / ${DOKUMEN_SYARAT.length} Dokumen</span>
@@ -904,17 +1165,16 @@
       }).join('');
     }
 
-    // MODAL VERIFIKASI PETUGAS
     function openVerifikasiModal(appId) {
       currentEditingId = appId;
-      const app = getApplications().find(a => a.id === appId);
+      const app = applicationsCache.find(a => a.id === appId);
       if (!app) return;
 
-      document.getElementById('modalTitle').textContent = `Verifikasi Pengajuan: ${app.data.namaLengkap}`;
-      document.getElementById('modalSubtitle').textContent = `${app.id} • Diajukan pada ${app.tanggalPengajuan}`;
+      const d = app.data || {};
+      const ib = app.internalBank || {};
 
-      const d = app.data;
-      const ib = app.internalBank;
+      document.getElementById('modalTitle').textContent = `Verifikasi Pengajuan: ${d.namaLengkap || '-'}`;
+      document.getElementById('modalSubtitle').textContent = `${app.id} • Diajukan pada ${app.tanggalPengajuan || '-'}`;
 
       const docRows = DOKUMEN_SYARAT.map(doc => {
         const uploaded = app.files && app.files[doc.id];
@@ -929,7 +1189,7 @@
             </td>
             <td class="p-2.5 text-center">
               ${uploaded
-                ? `<a href="${uploaded.dataUrl}" download="${uploaded.name}" target="_blank" class="text-blue-600 underline font-semibold">Lihat / Unduh (${uploaded.name})</a>`
+                ? `<a href="${uploaded.url}" target="_blank" rel="noopener" class="text-blue-600 underline font-semibold">Buka Berkas (${uploaded.name})</a>`
                 : `<span class="text-slate-400">-</span>`
               }
             </td>
@@ -941,20 +1201,18 @@
       }).join('');
 
       document.getElementById('modalBodyContent').innerHTML = `
-        <!-- Ringkasan Data Pemohon -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border text-xs">
-          <div><span class="text-slate-400 block">Nama & Gelar:</span><strong>${d.namaLengkap} ${d.gelarPendidikan || ''}</strong></div>
-          <div><span class="text-slate-400 block">NIK / NPWP:</span><strong>${d.nik} / ${d.npwp}</strong></div>
-          <div><span class="text-slate-400 block">Ibu Kandung:</span><strong>${d.namaIbuKandung}</strong></div>
-          <div><span class="text-slate-400 block">Instansi & NIP:</span><strong>${d.namaInstansi} (${d.nip})</strong></div>
-          <div><span class="text-slate-400 block">Gaji Bersih / Bulan:</span><strong>Rp ${Number(d.gajiBersih).toLocaleString('id-ID')}</strong></div>
-          <div><span class="text-slate-400 block">Pengajuan Kredit:</span><strong class="text-red-700">Rp ${Number(d.jumlahKredit).toLocaleString('id-ID')} (${d.jangkaWaktu} Bln)</strong></div>
+          <div><span class="text-slate-400 block">Nama & Gelar:</span><strong>${d.namaLengkap || '-'} ${d.gelarPendidikan || ''}</strong></div>
+          <div><span class="text-slate-400 block">NIK / NPWP:</span><strong>${d.nik || '-'} / ${d.npwp || '-'}</strong></div>
+          <div><span class="text-slate-400 block">Ibu Kandung:</span><strong>${d.namaIbuKandung || '-'}</strong></div>
+          <div><span class="text-slate-400 block">Instansi & NIP:</span><strong>${d.namaInstansi || '-'} (${d.nip || '-'})</strong></div>
+          <div><span class="text-slate-400 block">Gaji Bersih / Bulan:</span><strong>Rp ${Number(d.gajiBersih || 0).toLocaleString('id-ID')}</strong></div>
+          <div><span class="text-slate-400 block">Pengajuan Kredit:</span><strong class="text-red-700">Rp ${Number(d.jumlahKredit || 0).toLocaleString('id-ID')} (${d.jangkaWaktu || '-'} Bln)</strong></div>
           <div><span class="text-slate-400 block">Pasangan:</span><strong>${d.namaPasangan || '-'} (${d.nikPasangan || '-'})</strong></div>
-          <div><span class="text-slate-400 block">Kontak Darurat:</span><strong>${d.namaDarurat} (${d.hubunganDarurat} - ${d.hpDarurat})</strong></div>
-          <div><span class="text-slate-400 block">Pimpinan Rekomendasi:</span><strong>${d.namaPimpinan} (NIP. ${d.nipPimpinan})</strong></div>
+          <div><span class="text-slate-400 block">Kontak Darurat:</span><strong>${d.namaDarurat || '-'} (${d.hubunganDarurat || '-'} - ${d.hpDarurat || '-'})</strong></div>
+          <div><span class="text-slate-400 block">Pimpinan Rekomendasi:</span><strong>${d.namaPimpinan || '-'} (NIP. ${d.nipPimpinan || '-'})</strong></div>
         </div>
 
-        <!-- Tabel Verifikasi Berkas Upload -->
         <div>
           <h4 class="font-bold text-sm text-slate-800 mb-2">1. Validasi Checklist Dokumen Persyaratan</h4>
           <div class="border rounded-xl overflow-hidden">
@@ -972,21 +1230,20 @@
           </div>
         </div>
 
-        <!-- Kolom Diisi Oleh Petugas Bank -->
         <div class="bg-amber-50/70 border border-amber-200 p-4 rounded-xl space-y-4">
           <h4 class="font-bold text-sm text-amber-900">2. Data Internal Bank & Pejabat Pemeriksa (Diisi Petugas)</h4>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div>
               <label class="block font-semibold mb-1">Nomor CIF Debitur</label>
-              <input type="text" id="ib_noCif" value="${ib.noCif}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_noCif" value="${ib.noCif || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Nama AO / Referral</label>
-              <input type="text" id="ib_namaAo" value="${ib.namaAo}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_namaAo" value="${ib.namaAo || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
             <div>
               <label class="block font-semibold mb-1">No. Register SLIK Checking</label>
-              <input type="text" id="ib_noRegisterSlik" value="${ib.noRegisterSlik}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_noRegisterSlik" value="${ib.noRegisterSlik || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Hubungan dengan Bank</label>
@@ -1011,15 +1268,15 @@
             </div>
             <div>
               <label class="block font-semibold mb-1">Yang Menerima Berkas</label>
-              <input type="text" id="ib_yangMenerima" value="${ib.yangMenerima}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_yangMenerima" value="${ib.yangMenerima || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Analis Kredit</label>
-              <input type="text" id="ib_analisKredit" value="${ib.analisKredit}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_analisKredit" value="${ib.analisKredit || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Pemimpin Seksi Perkreditan</label>
-              <input type="text" id="ib_pemimpinSeksi" value="${ib.pemimpinSeksi}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              <input type="text" id="ib_pemimpinSeksi" value="${ib.pemimpinSeksi || ''}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
           </div>
 
@@ -1035,7 +1292,7 @@
             </div>
             <div>
               <label class="block font-bold mb-1">Catatan Verifikator / Kekurangan Berkas</label>
-              <input type="text" id="ib_catatanPetugas" value="${app.catatanPetugas}" placeholder="Contoh: SLIK lancar, berkas lengkap siap akad" class="w-full border rounded-lg px-3 py-2 bg-white" />
+              <input type="text" id="ib_catatanPetugas" value="${app.catatanPetugas || ''}" class="w-full border rounded-lg px-3 py-2 bg-white" />
             </div>
           </div>
 
@@ -1050,19 +1307,19 @@
       document.getElementById('modalVerifikasi').classList.remove('hidden');
     }
 
-    function simpanValidasiPetugas() {
-      const apps = getApplications();
-      const idx = apps.findIndex(a => a.id === currentEditingId);
+    async function simpanValidasiPetugas() {
+      const idx = applicationsCache.findIndex(a => a.id === currentEditingId);
       if (idx === -1) return;
 
+      const updatedFiles = { ...(applicationsCache[idx].files || {}) };
       DOKUMEN_SYARAT.forEach(doc => {
         const chk = document.getElementById(`verif_doc_${doc.id}`);
-        if (apps[idx].files && apps[idx].files[doc.id] && chk) {
-          apps[idx].files[doc.id].verified = chk.checked;
+        if (updatedFiles[doc.id] && chk) {
+          updatedFiles[doc.id].verified = chk.checked;
         }
       });
 
-      apps[idx].internalBank = {
+      const updatedInternal = {
         noCif: document.getElementById('ib_noCif').value,
         namaAo: document.getElementById('ib_namaAo').value,
         noRegisterSlik: document.getElementById('ib_noRegisterSlik').value,
@@ -1073,25 +1330,49 @@
         analisKredit: document.getElementById('ib_analisKredit').value,
         pemimpinSeksi: document.getElementById('ib_pemimpinSeksi').value
       };
-      apps[idx].statusVerifikasi = document.getElementById('ib_statusVerifikasi').value;
-      apps[idx].catatanPetugas = document.getElementById('ib_catatanPetugas').value;
 
-      saveApplications(apps);
+      const nextStatus = document.getElementById('ib_statusVerifikasi').value;
+      const nextNotes = document.getElementById('ib_catatanPetugas').value;
+
+      applicationsCache[idx].files = updatedFiles;
+      applicationsCache[idx].internalBank = updatedInternal;
+      applicationsCache[idx].statusVerifikasi = nextStatus;
+      applicationsCache[idx].catatanPetugas = nextNotes;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('pengajuan_kredit')
+          .update({
+            files: updatedFiles,
+            internal_bank: updatedInternal,
+            status_verifikasi: nextStatus,
+            catatan_petugas: nextNotes
+          })
+          .eq('id', currentEditingId);
+
+        if (error) {
+          alert('❌ Gagal update ke Supabase: ' + error.message);
+          return;
+        }
+      } else {
+        localStorage.setItem('bs_buol_applications', JSON.stringify(applicationsCache));
+      }
+
+      updateBadge();
       renderPetugasTable();
       closeModal();
-      alert('✅ Hasil verifikasi dan validasi berhasil disimpan!');
+      alert('✅ Hasil verifikasi & validasi tersimpan!');
     }
 
     function closeModal() {
       document.getElementById('modalVerifikasi').classList.add('hidden');
     }
 
-    // CETAK FORMULIR LENGKAP SIAP TANDA TANGAN (8 HALAMAN TERPADU)
     function cetakFormulirResmi() {
-      const app = getApplications().find(a => a.id === currentEditingId);
+      const app = applicationsCache.find(a => a.id === currentEditingId);
       if (!app) return;
-      const d = app.data;
-      const ib = app.internalBank;
+      const d = app.data || {};
+      const ib = app.internalBank || {};
 
       const checklistPrint = DOKUMEN_SYARAT.map(doc => {
         const ada = app.files && app.files[doc.id];
@@ -1110,24 +1391,19 @@
             <h2 style="margin:0; font-size:16pt;">PT. BANK SULTENG — CABANG BUOL</h2>
             <p style="margin:2px 0; font-size:9pt;">Kantor Pusat: Jl. Hasanuddin No. 20 Kota Palu | No. Reg: <strong>${app.id}</strong></p>
           </div>
-
           <h3 style="background:#eee; padding:5px; font-size:11pt;">1. CHECKLIST & APLIKASI PERMOHONAN KREDIT</h3>
           <table style="width:100%; border-collapse:collapse; font-size:9.5pt; margin-bottom:10px;">
-            <tr><td style="width:32%;">Jenis Calon Debitur</td><td>: <strong>${d.jenisDebitur}</strong> (${d.statusNasabah})</td></tr>
-            <tr><td>Nama Lengkap & Gelar</td><td>: <strong>${d.namaLengkap} ${d.gelarPendidikan || ''}</strong></td></tr>
-            <tr><td>NIK / NPWP</td><td>: ${d.nik} / ${d.npwp}</td></tr>
-            <tr><td>Tempat, Tanggal Lahir</td><td>: ${d.tempatLahir}, ${d.tanggalLahir}</td></tr>
-            <tr><td>Nama Gadis Ibu Kandung</td><td>: ${d.namaIbuKandung}</td></tr>
-            <tr><td>Alamat KTP</td><td>: ${d.alamatKtp}, Kel. ${d.kelurahanKtp}, Kec. ${d.kecamatanKtp}, ${d.kabupatenKtp} (${d.kodePosKtp})</td></tr>
-            <tr><td>No. HP / Email</td><td>: ${d.noHp} / ${d.email}</td></tr>
-            <tr><td>Instansi / NIP / Jabatan</td><td>: ${d.namaInstansi} / NIP. ${d.nip} / ${d.jabatan} (${d.pangkatGolongan || '-'})</td></tr>
-            <tr><td>Gaji Bersih Per Bulan</td><td>: Rp ${Number(d.gajiBersih).toLocaleString('id-ID')}</td></tr>
-            <tr><td>Plafon & Jangka Waktu</td><td>: <strong>Rp ${Number(d.jumlahKredit).toLocaleString('id-ID')}</strong> (${d.jangkaWaktu} Bulan — ${d.tujuanKredit})</td></tr>
-            <tr><td>Agunan Utama</td><td>: ${d.jenisJaminan} (${d.nomorAgunan || '-'})</td></tr>
-            <tr><td>Data Pasangan</td><td>: ${d.namaPasangan || '-'} (NIK: ${d.nikPasangan || '-'})</td></tr>
-            <tr><td>Keluarga Tidak Serumah</td><td>: ${d.namaDarurat} (${d.hubunganDarurat} — ${d.hpDarurat})</td></tr>
+            <tr><td style="width:32%;">Jenis Calon Debitur</td><td>: <strong>${d.jenisDebitur || '-'}</strong> (${d.statusNasabah || '-'})</td></tr>
+            <tr><td>Nama Lengkap & Gelar</td><td>: <strong>${d.namaLengkap || '-'} ${d.gelarPendidikan || ''}</strong></td></tr>
+            <tr><td>NIK / NPWP</td><td>: ${d.nik || '-'} / ${d.npwp || '-'}</td></tr>
+            <tr><td>Tempat, Tanggal Lahir</td><td>: ${d.tempatLahir || '-'}, ${d.tanggalLahir || '-'}</td></tr>
+            <tr><td>Nama Gadis Ibu Kandung</td><td>: ${d.namaIbuKandung || '-'}</td></tr>
+            <tr><td>Alamat KTP</td><td>: ${d.alamatKtp || '-'}, Kel. ${d.kelurahanKtp || '-'}, Kec. ${d.kecamatanKtp || '-'}, ${d.kabupatenKtp || '-'} (${d.kodePosKtp || '-'})</td></tr>
+            <tr><td>No. HP / Email</td><td>: ${d.noHp || '-'} / ${d.email || '-'}</td></tr>
+            <tr><td>Instansi / NIP / Jabatan</td><td>: ${d.namaInstansi || '-'} / NIP. ${d.nip || '-'} / ${d.jabatan || '-'}</td></tr>
+            <tr><td>Gaji Bersih Per Bulan</td><td>: Rp ${Number(d.gajiBersih || 0).toLocaleString('id-ID')}</td></tr>
+            <tr><td>Plafon & Jangka Waktu</td><td>: <strong>Rp ${Number(d.jumlahKredit || 0).toLocaleString('id-ID')}</strong> (${d.jangkaWaktu || '-'} Bulan — ${d.tujuanKredit || '-'})</td></tr>
           </table>
-
           <h3 style="background:#eee; padding:5px; font-size:11pt;">2. KELENGKAPAN DOKUMEN PERSYARATAN</h3>
           <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:12px;">
             <thead>
@@ -1139,66 +1415,45 @@
             </thead>
             <tbody>${checklistPrint}</tbody>
           </table>
-
           <table style="width:100%; text-align:center; font-size:9pt; margin-top:20px;">
             <tr>
-              <td>Pemohon,<br><br><br><em>(Materai 10.000)</em><br><strong>${d.namaLengkap}</strong></td>
+              <td>Pemohon,<br><br><br><em>(Materai 10.000)</em><br><strong>${d.namaLengkap || ''}</strong></td>
               <td>Yang Menerima,<br><br><br><br><strong>${ib.yangMenerima || '....................'}</strong></td>
               <td>Analis Kredit,<br><br><br><br><strong>${ib.analisKredit || '....................'}</strong></td>
               <td>Pemimpin Seksi Perkreditan,<br><br><br><br><strong>${ib.pemimpinSeksi || '....................'}</strong></td>
             </tr>
           </table>
-
           <div class="page-break"></div>
-
           <h3 style="text-align:center; text-decoration:underline; margin-top:10px;">SURAT REKOMENDASI INSTANSI</h3>
           <p style="font-size:10pt;">Yang bertanda tangan di bawah ini:</p>
           <table style="font-size:10pt; margin-left:15px;">
-            <tr><td style="width:120px;">Nama</td><td>: <strong>${d.namaPimpinan}</strong></td></tr>
-            <tr><td>NIP</td><td>: ${d.nipPimpinan}</td></tr>
-            <tr><td>Jabatan</td><td>: ${d.jabatanPimpinan}</td></tr>
-            <tr><td>Instansi</td><td>: ${d.instansiPimpinan || d.namaInstansi}</td></tr>
+            <tr><td style="width:120px;">Nama</td><td>: <strong>${d.namaPimpinan || '-'}</strong></td></tr>
+            <tr><td>NIP</td><td>: ${d.nipPimpinan || '-'}</td></tr>
+            <tr><td>Jabatan</td><td>: ${d.jabatanPimpinan || '-'}</td></tr>
+            <tr><td>Instansi</td><td>: ${d.instansiPimpinan || d.namaInstansi || '-'}</td></tr>
           </table>
           <p style="font-size:10pt;">Dengan ini menerangkan bahwa:</p>
           <table style="font-size:10pt; margin-left:15px;">
-            <tr><td style="width:120px;">Nama</td><td>: <strong>${d.namaLengkap} ${d.gelarPendidikan || ''}</strong></td></tr>
-            <tr><td>NIP</td><td>: ${d.nip}</td></tr>
-            <tr><td>Jabatan</td><td>: ${d.jabatan}</td></tr>
-            <tr><td>Instansi</td><td>: ${d.namaInstansi}</td></tr>
+            <tr><td style="width:120px;">Nama</td><td>: <strong>${d.namaLengkap || '-'} ${d.gelarPendidikan || ''}</strong></td></tr>
+            <tr><td>NIP</td><td>: ${d.nip || '-'}</td></tr>
+            <tr><td>Jabatan</td><td>: ${d.jabatan || '-'}</td></tr>
+            <tr><td>Instansi</td><td>: ${d.namaInstansi || '-'}</td></tr>
           </table>
           <p style="font-size:10pt; text-align:justify;">
-            Adalah pegawai dengan status <strong>${d.jenisDebitur}</strong> pada ${d.namaInstansi}, dan yang bersangkutan selama ini telah bekerja dengan baik. Kami tidak keberatan pegawai yang namanya tersebut di atas mengajukan pinjaman kepada <strong>PT. Bank Sulteng Cabang Buol</strong>.
+            Adalah pegawai dengan status <strong>${d.jenisDebitur || '-'}</strong> pada ${d.namaInstansi || '-'}, dan yang bersangkutan selama ini telah bekerja dengan baik. Kami tidak keberatan pegawai yang namanya tersebut di atas mengajukan pinjaman kepada <strong>PT. Bank Sulteng Cabang Buol</strong>.
           </p>
           <div style="width:260px; margin-left:auto; text-align:center; font-size:10pt; margin-top:25px;">
-            Buol, ${app.tanggalPengajuan}<br>
+            Buol, ${app.tanggalPengajuan || '-'}<br>
             Kepala Dinas / Instansi,<br><br><br>
             <em>(Materai 10.000 & Cap)</em><br>
-            <strong><u>${d.namaPimpinan}</u></strong><br>
-            NIP. ${d.nipPimpinan}
-          </div>
-
-          <hr style="margin: 25px 0;">
-
-          <h3 style="text-align:center; text-decoration:underline;">FORMULIR PERMINTAAN INFORMASI DEBITUR (SLIK OJK)</h3>
-          <p style="font-size:9.5pt;">Kepada Bagian Administrasi Kredit PT. Bank Sulteng Kantor Cabang Buol (No. Reg SLIK: ${ib.noRegisterSlik || '...........'}):</p>
-          <table style="font-size:9.5pt; width:100%;">
-            <tr><td style="width:180px;">Nomor Identitas (KTP)</td><td>: ${d.nik}</td></tr>
-            <tr><td>Nama Lengkap</td><td>: ${d.namaLengkap}</td></tr>
-            <tr><td>Tempat, Tanggal Lahir</td><td>: ${d.tempatLahir}, ${d.tanggalLahir}</td></tr>
-            <tr><td>Alamat</td><td>: ${d.alamatKtp}, ${d.kabupatenKtp}</td></tr>
-            <tr><td>Peruntukan</td><td>: <strong>${d.peruntukanSlik}</strong></td></tr>
-          </table>
-          <div style="width:220px; margin-left:auto; text-align:center; font-size:9.5pt; margin-top:20px;">
-            Hormat Kami, Pemohon<br><br><br>
-            <strong>${d.namaLengkap}</strong>
+            <strong><u>${d.namaPimpinan || '....................'}</u></strong><br>
+            NIP. ${d.nipPimpinan || '....................'}
           </div>
         </div>
       `;
-
       window.print();
     }
 
-    // DEMO AUTOFILL UNTUK MEMPERMUDAH UJI COBA
     function isiContohOtomatis() {
       const f = document.getElementById('creditForm');
       f.namaLengkap.value = 'Ahmad Fauzi';
@@ -1244,12 +1499,12 @@
       f.nipPimpinan.value = '197005121995031003';
       f.jabatanPimpinan.value = 'Kepala Dinas Kependudukan dan Pencatatan Sipil';
       f.instansiPimpinan.value = 'Pemerintah Kabupaten Buol';
-      alert('⚡ Data contoh berhasil diisi! Anda dapat meninjau setiap langkah atau langsung mengunggah berkas di Langkah 4.');
+      alert('⚡ Data contoh berhasil diisi!');
     }
 
-    function seedDemoDataIfEmpty() {
-      if (getApplications().length === 0) {
-        saveApplications([{
+    function seedLocalDemoIfEmpty() {
+      if (!localStorage.getItem('bs_buol_applications')) {
+        localStorage.setItem('bs_buol_applications', JSON.stringify([{
           id: 'REG-BUOL-261201',
           tanggalPengajuan: '08 Desember 2026',
           data: {
@@ -1304,7 +1559,7 @@
             analisKredit: '',
             pemimpinSeksi: ''
           }
-        }]);
+        }]));
       }
     }
   </script>
