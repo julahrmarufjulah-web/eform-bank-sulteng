@@ -749,3 +749,1427 @@
       <span>Mendukung Cetak 8 Halaman Dokumen Resmi &amp; Verifikasi Berkas</span>
     </div>
   </footer>
+<script>
+    const DOKUMEN_SYARAT = [
+      { id: 'doc_permohonan', label: '1. Surat Permohonan Kredit & Formulir Aplikasi (Bermaterai 10.000)', wajib: true },
+      { id: 'doc_ktp_pemohon', label: '2. Fotocopy KTP Pemohon (Suami / Istri jika sudah menikah)', wajib: true },
+      { id: 'doc_kk_nikah', label: '3. Fotocopy Kartu Keluarga (KK) & Buku Nikah / Akta Cerai', wajib: true },
+      { id: 'doc_foto', label: '4. Pas Foto Berwarna Ukuran 4x6 (Suami & Istri)', wajib: true },
+      { id: 'doc_sk80', label: '5. Fotocopy SK Pegawai 80% (CPNS)', wajib: false },
+      { id: 'doc_sk100', label: '6. Fotocopy SK Pegawai 100% (PNS)', wajib: false },
+      { id: 'doc_sk_akhir', label: '7. Fotocopy SK Terakhir (Pangkat / Gaji Berkala dilegalisir) & Karpeg', wajib: true },
+      { id: 'doc_gaji', label: '8. Slip Perincian Gaji / Daftar Gaji (TTD & Cap Bendahara/Pimpinan)', wajib: true },
+      { id: 'doc_kuasa_gaji', label: '9. Surat Kuasa Potong Gaji kepada Juru Bayar / Bendahara', wajib: true },
+      { id: 'doc_rekom', label: '10. Surat Rekomendasi Kepala Dinas / Instansi (Bermaterai 10.000)', wajib: true },
+      { id: 'doc_tabungan', label: '11. Fotocopy Buku Tabungan Bank Sulteng', wajib: true },
+      { id: 'doc_npwp', label: '12. Fotocopy Kartu NPWP', wajib: true },
+      { id: 'doc_agunan', label: '13. Dokumen Agunan Tambahan (Sertifikat + PBB / BPKB + STNK jika ada)', wajib: false }
+    ];
+
+    const DEFAULT_SUPABASE_URL = 'https://hefedytazfqhrutzmazr.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_2VtxfezeSsTh1ZLtqnDNqA_k5m19wV0';
+
+    let selectedFilesMap = {};
+    let currentEditingId = null;
+    let applicationsCache = [];
+    let supabaseClient = null;
+    let loggedInStaff = null;
+
+    function escHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function seedLocalDemoIfEmpty() {
+      const existing = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+      if (existing.length > 0) return;
+
+      const demoData = [{
+        id: 'REG-BUOL-260101',
+        tanggalPengajuan: '08 Desember 2026',
+        statusVerifikasi: 'Menunggu Verifikasi',
+        catatanPetugas: 'Berkas awal diterima untuk pemeriksaan kelengkapan.',
+        data: {
+          jenisDebitur: 'PNS / ASN',
+          jenisPermohonan: 'Permohonan Baru',
+          jenisProduk: 'Kredit Multiguna / Pegawai',
+          namaLengkap: 'Contoh Pemohon',
+          gelarPendidikan: 'S.Sos.',
+          nik: '7205060101900001',
+          npwp: '00.000.000.0-831.000',
+          namaIbuKandung: 'Ibu Kandung Pemohon',
+          tempatLahir: 'Buol',
+          tanggalLahir: '1990-01-01',
+          jenisKelamin: 'Laki-laki',
+          noHp: '081200000000',
+          pendidikan: 'S1',
+          jumlahTanggungan: '2',
+          alamatSekarang: 'Jl. Merdeka No. 10, Kec. Biau',
+          kecamatanDomisili: 'Biau / Leok II',
+          alamatKtp: 'Jl. Merdeka No. 10, Kec. Biau',
+          kecamatanKtp: 'Biau',
+          statusRumah: 'Milik Sendiri',
+          lamaMenempati: '6',
+          statusNikah: '1-Kawin',
+          namaPasangan: 'Nama Pasangan Pemohon',
+          nikPasangan: '7205060202920002',
+          ttlPasangan: 'Buol, 02-02-1992',
+          pekerjaanPasangan: 'PNS / ASN',
+          instansiPasangan: 'Kabupaten Buol',
+          hpPasangan: '081300000000',
+          namaDarurat: 'Keluarga Pemohon',
+          hubunganDarurat: 'Saudara Kandung',
+          hpDarurat: '082100000000',
+          alamatDarurat: 'Kec. Biau, Kab. Buol',
+          nip: '199001012015011001',
+          jabatan: 'Analis Administrasi',
+          lamaBekerja: '10',
+          namaInstansi: 'Perangkat Daerah Kab. Buol',
+          telpKantor: '(0445) 21100',
+          alamatKantor: 'Kompleks Perkantoran Kab. Buol',
+          penghasilanKotor: '5500000',
+          gajiBersih: '4200000',
+          penghasilanTambahan: '1000000',
+          jumlahKredit: '75000000',
+          jangkaWaktu: '60',
+          sifatKredit: 'Angsuran Berjangka',
+          caraBayar: 'Potong Gaji / Bendahara',
+          noRekening: '0020101000123',
+          tujuanKredit: 'Renovasi rumah keluarga',
+          kreditSebelumnya: '0',
+          noPkLama: '-',
+          tglRealisasiLama: '',
+          jenisJaminan: 'SK Pegawai (SK 80%, 100%, SK Terakhir)',
+          nomorAgunan: 'SK-821.2/001/BKD',
+          atasNamaAgunan: 'Contoh Pemohon',
+          detailAgunan: 'SK Pengangkatan & SK Terakhir dilegalisir',
+          namaPimpinan: 'Pejabat Pimpinan Instansi',
+          nipPimpinan: '197001011995031001',
+          jabatanPimpinan: 'Kepala Instansi / Pimpinan',
+          instansiPimpinan: 'Kabupaten Buol',
+          slikJenis: ['IDI', 'DHBI', 'BWCCS'],
+          peruntukanSlik: '01 Penilaian calon debitur'
+        },
+        files: {},
+        internalBank: {
+          noCif: '',
+          namaAo: '',
+          hubunganBank: 'Tidak Terkait',
+          melanggarBmpk: 'Tidak',
+          melampauiBwmk: 'Tidak',
+          noRegisterSlik: '',
+          yangMenerima: '',
+          analisKredit: '',
+          pemimpinSeksi: ''
+        }
+      }];
+
+      localStorage.setItem('bs_buol_applications', JSON.stringify(demoData));
+    }
+
+    // ==================== MANAJEMEN USER PETUGAS ====================
+    function getStaffUsers() {
+      const saved = JSON.parse(localStorage.getItem('bs_buol_staff_users') || 'null');
+      if (!saved || !Array.isArray(saved) || saved.length === 0) {
+        const defaultUsers = [
+          { id: 'usr_admin', name: 'Administrator Kredit', username: 'admin', pin: '1234', role: 'Admin Utama' }
+        ];
+        localStorage.setItem('bs_buol_staff_users', JSON.stringify(defaultUsers));
+        return defaultUsers;
+      }
+      return saved;
+    }
+
+    function saveStaffUsers(list) {
+      localStorage.setItem('bs_buol_staff_users', JSON.stringify(list));
+      syncToGas('syncUsers', { users: list });
+    }
+
+    function handlePetugasNavClick() {
+      if (loggedInStaff) {
+        switchView('petugas');
+      } else {
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPin').value = '';
+        document.getElementById('modalLoginPetugas').classList.remove('hidden');
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('modalLoginPetugas').classList.add('hidden');
+    }
+
+    function submitPetugasLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const pin = document.getElementById('loginPin').value.trim();
+      const users = getStaffUsers();
+      const found = users.find(u => u.username.toLowerCase() === uname && u.pin === pin);
+
+      if (!found) {
+        alert('❌ Username atau PIN Petugas salah!');
+        return;
+      }
+
+      loggedInStaff = found;
+      sessionStorage.setItem('bs_buol_logged_staff', JSON.stringify(found));
+      updatePetugasNavUI();
+      closeLoginModal();
+      switchView('petugas');
+    }
+
+    function logoutPetugas() {
+      loggedInStaff = null;
+      sessionStorage.removeItem('bs_buol_logged_staff');
+      updatePetugasNavUI();
+      switchView('pemohon');
+    }
+
+    function updatePetugasNavUI() {
+      const navBtn = document.getElementById('btnNavPetugas');
+      const tag = document.getElementById('activePetugasTag');
+      if (loggedInStaff) {
+        navBtn.innerHTML = `🛡️ Dashboard Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
+        if (tag) tag.textContent = `Petugas Aktif: ${loggedInStaff.name} (${loggedInStaff.username})`;
+      } else {
+        navBtn.innerHTML = `🔐 Login Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
+      }
+      updateBadge();
+    }
+
+    function openUserMgmtModal() {
+      if (!loggedInStaff) return;
+      renderStaffUsersTable();
+      document.getElementById('modalUserMgmt').classList.remove('hidden');
+    }
+
+    function closeUserMgmtModal() {
+      document.getElementById('modalUserMgmt').classList.add('hidden');
+    }
+
+    function renderStaffUsersTable() {
+      const users = getStaffUsers();
+      const tbody = document.getElementById('tbodyStaffUsers');
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td class="p-3 font-bold text-slate-800">${escHtml(u.name)}</td>
+          <td class="p-3 font-mono text-[#0a5296]">${escHtml(u.username)}</td>
+          <td class="p-3 font-mono">${escHtml(u.pin)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-sky-100 text-[#063d73] font-semibold">${escHtml(u.role)}</span></td>
+          <td class="p-3 text-center">
+            ${u.username === 'admin'
+              ? '<span class="text-slate-400 text-[11px]">Default</span>'
+              : `<button type="button" onclick="deleteStaffUser('${escHtml(u.id)}')" class="text-red-600 hover:underline font-bold">Hapus</button>`
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addStaffUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('newStaffName').value.trim();
+      const username = document.getElementById('newStaffUser').value.trim();
+      const pin = document.getElementById('newStaffPin').value.trim();
+      const users = getStaffUsers();
+
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('Username sudah digunakan, silakan pilih username lain.');
+        return;
+      }
+
+      users.push({
+        id: 'usr_' + Date.now(),
+        name,
+        username,
+        pin,
+        role: 'Petugas Kredit'
+      });
+      saveStaffUsers(users);
+      e.target.reset();
+      renderStaffUsersTable();
+      alert(`✅ User petugas "${name}" berhasil ditambahkan!`);
+    }
+
+    function deleteStaffUser(id) {
+      if (!confirm('Hapus akun petugas ini?')) return;
+      const users = getStaffUsers().filter(u => u.id !== id);
+      saveStaffUsers(users);
+      renderStaffUsersTable();
+    }
+
+    // ==================== KONFIGURASI SUPABASE & GOOGLE APPS SCRIPT ====================
+    function getConfig() {
+      const saved = JSON.parse(localStorage.getItem('bs_buol_supabase_cfg') || 'null');
+      if (!saved) {
+        return {
+          url: DEFAULT_SUPABASE_URL,
+          anonKey: DEFAULT_SUPABASE_KEY,
+          bucket: 'berkas-kredit-banksulteng',
+          gasUrl: ''
+        };
+      }
+      return {
+        url: saved.url || '',
+        anonKey: saved.anonKey || '',
+        bucket: saved.bucket || 'berkas-kredit-banksulteng',
+        gasUrl: saved.gasUrl || ''
+      };
+    }
+
+    function initSupabase() {
+      const cfg = getConfig();
+      const badge = document.getElementById('dbStatusBadge');
+      if (cfg.url && cfg.anonKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          const gasNote = cfg.gasUrl ? ' + Sheets' : '';
+          badge.textContent = `☁️ Supabase Aktif${gasNote}`;
+          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-300/40 text-emerald-100';
+          return true;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      supabaseClient = null;
+      badge.textContent = cfg.gasUrl ? '📊 Google Sheets + Lokal' : '💾 Mode Lokal (Browser)';
+      badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-black/25 text-amber-200';
+      return false;
+    }
+
+    async function syncToGas(action, extraPayload = {}) {
+      const cfg = getConfig();
+      if (!cfg.gasUrl) return;
+      try {
+        const formBody = new URLSearchParams();
+        formBody.append('data', JSON.stringify(Object.assign({ action }, extraPayload)));
+        await fetch(cfg.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: formBody
+        });
+      } catch (err) {
+        console.warn('Sinkronisasi GAS tertunda:', err);
+      }
+    }
+
+    function openConfigModal() {
+      if (!loggedInStaff) {
+        alert('Silakan login sebagai petugas terlebih dahulu.');
+        return;
+      }
+      const cfg = getConfig();
+      document.getElementById('cfgUrl').value = cfg.url || '';
+      document.getElementById('cfgKey').value = cfg.anonKey || '';
+      document.getElementById('cfgBucket').value = cfg.bucket || 'berkas-kredit-banksulteng';
+      document.getElementById('cfgGasUrl').value = cfg.gasUrl || '';
+      document.getElementById('modalConfig').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('modalConfig').classList.add('hidden');
+    }
+
+    async function saveSupabaseConfig() {
+      const cfg = {
+        url: document.getElementById('cfgUrl').value.trim(),
+        anonKey: document.getElementById('cfgKey').value.trim(),
+        bucket: document.getElementById('cfgBucket').value.trim() || 'berkas-kredit-banksulteng',
+        gasUrl: document.getElementById('cfgGasUrl').value.trim()
+      };
+      localStorage.setItem('bs_buol_supabase_cfg', JSON.stringify(cfg));
+      initSupabase();
+      closeConfigModal();
+      await loadApplications();
+      alert('✅ Konfigurasi berhasil disimpan!');
+    }
+
+    async function resetSupabaseConfig() {
+      localStorage.setItem('bs_buol_supabase_cfg', JSON.stringify({
+        url: '',
+        anonKey: '',
+        bucket: 'berkas-kredit-banksulteng',
+        gasUrl: ''
+      }));
+      initSupabase();
+      closeConfigModal();
+      await loadApplications();
+      alert('💾 Beralih ke Mode Lokal (LocalStorage).');
+    }
+
+    // ==================== INIT & NAVIGASI ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderUploadChecklist();
+      seedLocalDemoIfEmpty();
+      getStaffUsers();
+      const savedSession = JSON.parse(sessionStorage.getItem('bs_buol_logged_staff') || 'null');
+      if (savedSession) {
+        loggedInStaff = savedSession;
+      }
+      initSupabase();
+      updatePetugasNavUI();
+      await loadApplications();
+    });
+
+    function switchView(view) {
+      const views = ['viewPemohon', 'viewCekBerkas', 'viewPetugas'];
+      views.forEach(v => document.getElementById(v).classList.add('hidden'));
+
+      const activeClass = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 shadow transition';
+      const inactiveClass = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition';
+
+      document.getElementById('btnNavPemohon').className = inactiveClass;
+      document.getElementById('btnNavCekBerkas').className = inactiveClass;
+      document.getElementById('btnNavPetugas').className = inactiveClass + ' flex items-center gap-1.5';
+
+      if (view === 'pemohon') {
+        document.getElementById('viewPemohon').classList.remove('hidden');
+        document.getElementById('btnNavPemohon').className = activeClass;
+      } else if (view === 'cekBerkas') {
+        document.getElementById('viewCekBerkas').classList.remove('hidden');
+        document.getElementById('btnNavCekBerkas').className = activeClass;
+      } else if (view === 'petugas') {
+        if (!loggedInStaff) {
+          handlePetugasNavClick();
+          return;
+        }
+        document.getElementById('viewPetugas').classList.remove('hidden');
+        document.getElementById('btnNavPetugas').className = activeClass + ' flex items-center gap-1.5';
+        loadApplications();
+      }
+    }
+
+    // ==================== CEK BERKAS PEMOHON ====================
+    async function cariBerkasPemohon(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const q = document.getElementById('inputCekPemohon').value.trim().toLowerCase();
+      const box = document.getElementById('hasilCekPemohon');
+      box.innerHTML = '<div class="text-xs text-slate-500">⏳ Mencari data permohonan...</div>';
+
+      await loadApplications();
+      const matches = applicationsCache.filter(a => {
+        const d = a.data || {};
+        return (a.id || '').toLowerCase() === q || (d.nik || '').toLowerCase() === q;
+      });
+
+      if (matches.length === 0) {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+            ❌ Data permohonan dengan Nomor Registrasi / NIK tersebut tidak ditemukan. Pastikan penulisan sudah benar.
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(app => {
+        const d = app.data || {};
+        const fileCount = Object.keys(app.files || {}).length;
+        let statusStyle = 'bg-amber-100 text-amber-900 border-amber-300';
+        if (app.statusVerifikasi === 'Tervalidasi / Lolos') statusStyle = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+        if (app.statusVerifikasi === 'Perlu Perbaikan') statusStyle = 'bg-sky-100 text-sky-900 border-sky-300';
+        if (app.statusVerifikasi === 'Ditolak') statusStyle = 'bg-red-100 text-red-900 border-red-300';
+
+        return `
+          <div class="border-2 border-sky-100 rounded-2xl p-5 bg-sky-50/40 mb-4 space-y-4">
+            <div class="flex flex-wrap justify-between items-start gap-3 border-b border-sky-100 pb-3">
+              <div>
+                <div class="text-xs text-slate-500">Nomor Registrasi: <strong class="text-[#063d73]">${escHtml(app.id)}</strong> • Tgl: ${escHtml(app.tanggalPengajuan || '-')}</div>
+                <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${escHtml(d.namaLengkap || '-')} ${d.gelarPendidikan ? ', ' + escHtml(d.gelarPendidikan) : ''}</h3>
+                <div class="text-xs text-slate-600">Instansi: ${escHtml(d.namaInstansi || '-')} | Plafon: <strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bln)</div>
+              </div>
+              <div class="flex flex-col items-end gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${statusStyle}">${escHtml(app.statusVerifikasi)}</span>
+                <button type="button" onclick="cetakFormulirResmi('${escHtml(app.id)}')"
+                  class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow border border-amber-500">
+                  🖨️ Cetak 8 Halaman Resmi
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-white p-3 rounded-xl border">
+                <span class="text-slate-400 block">Kelengkapan Berkas Digital:</span>
+                <strong class="text-[#0a5296]">${fileCount} dari ${DOKUMEN_SYARAT.length} Dokumen Terunggah</strong>
+              </div>
+              <div class="bg-white p-3 rounded-xl border">
+                <span class="text-slate-400 block">Catatan Petugas Bank Sulteng:</span>
+                <strong class="text-slate-800">${escHtml(app.catatanPetugas || 'Belum ada catatan khusus.')}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== STEPPER & UPLOAD ====================
+    function renderUploadChecklist() {
+      const container = document.getElementById('checklistUploadContainer');
+      container.innerHTML = DOKUMEN_SYARAT.map(doc => `
+        <div class="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-sky-50/40">
+          <div>
+            <div class="text-xs font-bold text-slate-800">${escHtml(doc.label)} ${doc.wajib ? '<span class="text-amber-600">*</span>' : ''}</div>
+            <div id="status_${doc.id}" class="text-[11px] text-slate-400 mt-0.5">Belum ada file dipilih (Status: Tidak Ada)</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="file" id="file_${doc.id}" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event, '${doc.id}')"
+              class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-[#063d73] hover:file:bg-sky-200" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleFileSelect(event, docId) {
+      const file = event.target.files[0];
+      const statusEl = document.getElementById(`status_${docId}`);
+      if (!file) {
+        delete selectedFilesMap[docId];
+        statusEl.innerHTML = 'Belum ada file dipilih (Status: Tidak Ada)';
+        statusEl.className = 'text-[11px] text-slate-400 mt-0.5';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Ukuran file melebihi 5 MB. Silakan pilih file yang lebih kecil.');
+        event.target.value = '';
+        return;
+      }
+      selectedFilesMap[docId] = {
+        rawFile: file,
+        name: file.name,
+        type: file.type,
+        verified: false
+      };
+      statusEl.innerHTML = `📎 File siap diunggah: <strong>${escHtml(file.name)}</strong> (${(file.size / 1024).toFixed(0)} KB)`;
+      statusEl.className = 'text-[11px] text-emerald-700 mt-0.5';
+    }
+
+    function goStep(stepNum) {
+      document.querySelectorAll('.step-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step${stepNum}`).classList.remove('hidden');
+
+      for (let i = 1; i <= 5; i++) {
+        const tab = document.getElementById(`tabStep${i}`);
+        if (i === stepNum) {
+          tab.className = 'step-active border rounded-xl p-2.5 text-left transition';
+        } else if (i < stepNum) {
+          tab.className = 'step-done border rounded-xl p-2.5 text-left transition';
+        } else {
+          tab.className = 'bg-white border border-slate-300 rounded-xl p-2.5 text-left transition';
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function togglePasangan() {
+      const val = document.getElementById('statusNikah').value;
+      document.getElementById('blokPasangan').style.display = (val === '1-Kawin') ? 'grid' : 'none';
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadAllSelectedFiles(regNo) {
+      const cfg = getConfig();
+      const finalFiles = {};
+      const entries = Object.entries(selectedFilesMap);
+
+      for (let i = 0; i < entries.length; i++) {
+        const [docId, item] = entries[i];
+        const progressBox = document.getElementById('uploadProgressBox');
+        progressBox.classList.remove('hidden');
+        progressBox.textContent = `⏳ Mengunggah berkas (${i + 1}/${entries.length}): ${item.name}...`;
+
+        if (supabaseClient) {
+          const safeName = item.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storagePath = `${regNo}/${docId}_${Date.now()}_${safeName}`;
+
+          const { error: uploadErr } = await supabaseClient.storage
+            .from(cfg.bucket)
+            .upload(storagePath, item.rawFile, { upsert: true });
+
+          if (uploadErr) {
+            throw new Error(`Gagal upload ${item.name}: ${uploadErr.message}`);
+          }
+
+          const { data: pubUrlData } = supabaseClient.storage
+            .from(cfg.bucket)
+            .getPublicUrl(storagePath);
+
+          finalFiles[docId] = {
+            name: item.name,
+            type: item.type,
+            storagePath,
+            url: pubUrlData.publicUrl,
+            verified: false
+          };
+        } else {
+          const dataUrl = await fileToDataUrl(item.rawFile);
+          finalFiles[docId] = {
+            name: item.name,
+            type: item.type,
+            url: dataUrl,
+            verified: false
+          };
+        }
+      }
+
+      return finalFiles;
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
+      const btnSubmit = document.getElementById('btnSubmitForm');
+      const progressBox = document.getElementById('uploadProgressBox');
+
+      try {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = '⏳ Memproses & Mengunggah...';
+
+        const formData = new FormData(e.target);
+        const dataObj = Object.fromEntries(formData.entries());
+        dataObj.slikJenis = formData.getAll('slikJenis');
+
+        const regNo = 'REG-BUOL-' + Date.now().toString().slice(-6);
+        const tanggalPengajuan = new Date().toLocaleDateString('id-ID', {
+          day: '2-digit', month: 'long', year: 'numeric'
+        });
+
+        const uploadedFiles = await uploadAllSelectedFiles(regNo);
+
+        const newRecord = {
+          id: regNo,
+          tanggalPengajuan,
+          data: dataObj,
+          files: uploadedFiles,
+          statusVerifikasi: 'Menunggu Verifikasi',
+          catatanPetugas: '',
+          internalBank: {
+            noCif: '',
+            namaAo: '',
+            hubunganBank: 'Tidak Terkait',
+            melanggarBmpk: 'Tidak',
+            melampauiBwmk: 'Tidak',
+            noRegisterSlik: '',
+            yangMenerima: '',
+            analisKredit: '',
+            pemimpinSeksi: ''
+          }
+        };
+
+        if (supabaseClient) {
+          const { error: dbErr } = await supabaseClient
+            .from('pengajuan_kredit')
+            .insert({
+              id: newRecord.id,
+              tanggal_pengajuan: newRecord.tanggalPengajuan,
+              nama_lengkap: dataObj.namaLengkap,
+              nik: dataObj.nik,
+              nip: dataObj.nip || '',
+              nama_instansi: dataObj.namaInstansi || '',
+              jumlah_kredit: Number(dataObj.jumlahKredit || 0),
+              status_verifikasi: newRecord.statusVerifikasi,
+              catatan_petugas: '',
+              payload: dataObj,
+              files: uploadedFiles,
+              internal_bank: newRecord.internalBank
+            });
+          if (dbErr) throw new Error(`Gagal menyimpan ke database: ${dbErr.message}`);
+        } else {
+          const localList = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+          localList.unshift(newRecord);
+          localStorage.setItem('bs_buol_applications', JSON.stringify(localList));
+        }
+
+        await syncToGas('upsertApplication', { record: newRecord });
+
+        progressBox.classList.add('hidden');
+        alert(`✅ Permohonan Berhasil Dikirim!\n\nNomor Registrasi: ${regNo}\nGunakan Nomor Registrasi atau NIK Anda pada menu "Cek & Cetak Berkas" untuk memantau status & mencetak 8 halaman dokumen resmi.`);
+
+        e.target.reset();
+        selectedFilesMap = {};
+        renderUploadChecklist();
+        goStep(1);
+        await loadApplications();
+
+        document.getElementById('inputCekPemohon').value = regNo;
+        switchView('cekBerkas');
+        await cariBerkasPemohon(new Event('submit'));
+      } catch (err) {
+        console.error(err);
+        alert('❌ Terjadi kesalahan: ' + err.message);
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = '✅ Kirim Permohonan Kredit Sekarang';
+      }
+    }
+
+    // ==================== DATA & TABEL PETUGAS ====================
+    async function loadApplications() {
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('pengajuan_kredit')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          applicationsCache = data.map(row => ({
+            id: row.id,
+            tanggalPengajuan: row.tanggal_pengajuan,
+            data: row.payload || {},
+            files: row.files || {},
+            statusVerifikasi: row.status_verifikasi || 'Menunggu Verifikasi',
+            catatanPetugas: row.catatan_petugas || '',
+            internalBank: row.internal_bank || {}
+          }));
+        }
+      } else {
+        applicationsCache = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]');
+      }
+
+      updateBadge();
+      renderPetugasTable();
+    }
+
+    function updateBadge() {
+      const pending = applicationsCache.filter(a => a.statusVerifikasi === 'Menunggu Verifikasi').length;
+      const badgeEl = document.getElementById('badgePending');
+      if (badgeEl) badgeEl.textContent = pending;
+      const totalEl = document.getElementById('totalAppsCount');
+      if (totalEl) totalEl.textContent = applicationsCache.length;
+    }
+
+    function renderPetugasTable() {
+      const tbody = document.getElementById('tbodyPengajuan');
+      if (!tbody) return;
+      const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const filterStatus = document.getElementById('filterStatus')?.value || 'ALL';
+
+      const apps = applicationsCache.filter(app => {
+        const d = app.data || {};
+        const matchSearch = (d.namaLengkap || '').toLowerCase().includes(keyword) ||
+                            (d.nik || '').includes(keyword) ||
+                            (app.id || '').toLowerCase().includes(keyword);
+        const matchStatus = (filterStatus === 'ALL') || (app.statusVerifikasi === filterStatus);
+        return matchSearch && matchStatus;
+      });
+
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data pengajuan yang sesuai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = apps.map(app => {
+        const d = app.data || {};
+        const fileCount = Object.keys(app.files || {}).length;
+        let badgeColor = 'bg-amber-100 text-amber-900';
+        if (app.statusVerifikasi === 'Tervalidasi / Lolos') badgeColor = 'bg-emerald-100 text-emerald-800';
+        if (app.statusVerifikasi === 'Perlu Perbaikan') badgeColor = 'bg-sky-100 text-sky-800';
+        if (app.statusVerifikasi === 'Ditolak') badgeColor = 'bg-red-100 text-red-800';
+
+        return `
+          <tr class="hover:bg-sky-50/40">
+            <td class="p-3.5">
+              <div class="font-bold text-[#063d73]">${escHtml(app.id)}</div>
+              <div class="text-[11px] text-slate-400">${escHtml(app.tanggalPengajuan || '-')}</div>
+            </td>
+            <td class="p-3.5">
+              <div class="font-bold">${escHtml(d.namaLengkap || '-')} ${d.gelarPendidikan ? ', ' + escHtml(d.gelarPendidikan) : ''}</div>
+              <div class="text-[11px] text-slate-500">NIK: ${escHtml(d.nik || '-')} | NIP: ${escHtml(d.nip || '-')}</div>
+            </td>
+            <td class="p-3.5">
+              <div class="font-semibold">${escHtml(d.namaInstansi || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escHtml(d.jenisDebitur || '-')} • ${escHtml(d.jenisPermohonan || '-')}</div>
+            </td>
+            <td class="p-3.5">
+              <div class="font-bold text-slate-800">${fmtRp(d.jumlahKredit)}</div>
+              <div class="text-[11px] text-slate-500">Tenor: ${escHtml(d.jangkaWaktu || '-')} Bulan</div>
+            </td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-1 rounded-full bg-sky-50 text-[#0a5296] border border-sky-200 font-semibold">${fileCount} / ${DOKUMEN_SYARAT.length} Dokumen</span>
+            </td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeColor}">${escHtml(app.statusVerifikasi)}</span>
+            </td>
+            <td class="p-3.5 text-center">
+              <div class="flex flex-wrap justify-center gap-1.5">
+                <button type="button" onclick="openVerifikasiModal('${escHtml(app.id)}')" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-2.5 py-1.5 rounded-lg">
+                  🔍 Periksa
+                </button>
+                <button type="button" onclick="cetakFormulirResmi('${escHtml(app.id)}')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-2.5 py-1.5 rounded-lg" title="Cetak 8 Halaman">
+                  🖨️
+                </button>
+                <button type="button" onclick="hapusPermohonan('${escHtml(app.id)}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2.5 py-1.5 rounded-lg" title="Hapus Permohonan Batal">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function hapusPermohonan(appId) {
+      const app = applicationsCache.find(a => a.id === appId);
+      if (!app) return;
+      const nama = (app.data && app.data.namaLengkap) || appId;
+
+      if (!confirm(`⚠️ Hapus permohonan kredit atas nama "${nama}" (${appId})?\n\nData dan berkas pengajuan yang batal akan dihapus permanen.`)) {
+        return;
+      }
+
+      if (supabaseClient) {
+        const cfg = getConfig();
+        const paths = Object.values(app.files || {})
+          .map(f => f.storagePath)
+          .filter(Boolean);
+
+        if (paths.length > 0) {
+          await supabaseClient.storage.from(cfg.bucket).remove(paths);
+        }
+
+        const { error } = await supabaseClient
+          .from('pengajuan_kredit')
+          .delete()
+          .eq('id', appId);
+
+        if (error) {
+          alert('❌ Gagal menghapus di Supabase: ' + error.message);
+          return;
+        }
+      } else {
+        const localList = JSON.parse(localStorage.getItem('bs_buol_applications') || '[]')
+          .filter(a => a.id !== appId);
+        localStorage.setItem('bs_buol_applications', JSON.stringify(localList));
+      }
+
+      await syncToGas('deleteApplication', { id: appId });
+      closeModal();
+      await loadApplications();
+      alert(`🗑️ Permohonan ${appId} berhasil dihapus.`);
+    }
+
+    // ==================== MODAL VERIFIKASI ====================
+    function openVerifikasiModal(appId) {
+      currentEditingId = appId;
+      const app = applicationsCache.find(a => a.id === appId);
+      if (!app) return;
+
+      const d = app.data || {};
+      const ib = app.internalBank || {};
+
+      document.getElementById('modalTitle').textContent = `Verifikasi Pengajuan: ${d.namaLengkap || '-'}`;
+      document.getElementById('modalSubtitle').textContent = `${app.id} • Diajukan pada ${app.tanggalPengajuan || '-'}`;
+
+      const docRows = DOKUMEN_SYARAT.map(doc => {
+        const uploaded = app.files && app.files[doc.id];
+        return `
+          <tr class="border-b">
+            <td class="p-2.5 font-medium">${escHtml(doc.label)}</td>
+            <td class="p-2.5 text-center">
+              ${uploaded
+                ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">ADA</span>`
+                : `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold">TIDAK ADA</span>`
+              }
+            </td>
+            <td class="p-2.5 text-center">
+              ${uploaded
+                ? `<a href="${escHtml(uploaded.url)}" target="_blank" rel="noopener" class="text-[#0a5296] underline font-semibold">Buka Berkas (${escHtml(uploaded.name)})</a>`
+                : `<span class="text-slate-400">-</span>`
+              }
+            </td>
+            <td class="p-2.5 text-center">
+              <input type="checkbox" id="verif_doc_${doc.id}" ${uploaded && uploaded.verified ? 'checked' : ''} class="w-4 h-4 accent-[#0a5296]" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-sky-50/60 p-4 rounded-xl border border-sky-100 text-xs">
+          <div><span class="text-slate-400 block">Nama &amp; Gelar:</span><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></div>
+          <div><span class="text-slate-400 block">NIK / NPWP:</span><strong>${escHtml(d.nik || '-')} / ${escHtml(d.npwp || '-')}</strong></div>
+          <div><span class="text-slate-400 block">Ibu Kandung:</span><strong>${escHtml(d.namaIbuKandung || '-')}</strong></div>
+          <div><span class="text-slate-400 block">Instansi &amp; NIP:</span><strong>${escHtml(d.namaInstansi || '-')} (${escHtml(d.nip || '-')})</strong></div>
+          <div><span class="text-slate-400 block">Gaji Bersih / Bulan:</span><strong>${fmtRp(d.gajiBersih)}</strong></div>
+          <div><span class="text-slate-400 block">Pengajuan Kredit:</span><strong class="text-[#0a5296]">${fmtRp(d.jumlahKredit)} (${escHtml(d.jangkaWaktu || '-')} Bln)</strong></div>
+          <div><span class="text-slate-400 block">Pasangan:</span><strong>${escHtml(d.namaPasangan || '-')} (${escHtml(d.nikPasangan || '-')})</strong></div>
+          <div><span class="text-slate-400 block">Kontak Darurat:</span><strong>${escHtml(d.namaDarurat || '-')} (${escHtml(d.hubunganDarurat || '-')} - ${escHtml(d.hpDarurat || '-')})</strong></div>
+          <div><span class="text-slate-400 block">Pimpinan Rekomendasi:</span><strong>${escHtml(d.namaPimpinan || '-')} (NIP. ${escHtml(d.nipPimpinan || '-')})</strong></div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-[#063d73] mb-2">1. Validasi Checklist Dokumen Persyaratan</h4>
+          <div class="border rounded-xl overflow-hidden">
+            <table class="w-full text-xs">
+              <thead class="bg-sky-50 border-b text-[#063d73]">
+                <tr>
+                  <th class="p-2.5 text-left">Jenis Persyaratan</th>
+                  <th class="p-2.5 text-center">Status</th>
+                  <th class="p-2.5 text-center">File Lampiran</th>
+                  <th class="p-2.5 text-center">Valid Petugas</th>
+                </tr>
+              </thead>
+              <tbody>${docRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200 p-4 rounded-xl space-y-4">
+          <h4 class="font-bold text-sm text-amber-950">2. Data Internal Bank &amp; Pejabat Pemeriksa (Diisi Petugas)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Nomor CIF Debitur</label>
+              <input type="text" id="ib_noCif" value="${escHtml(ib.noCif || '')}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Nama AO / Referral</label>
+              <input type="text" id="ib_namaAo" value="${escHtml(ib.namaAo || '')}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">No. Register SLIK Checking</label>
+              <input type="text" id="ib_noRegisterSlik" value="${escHtml(ib.noRegisterSlik || '')}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Hubungan dengan Bank</label>
+              <select id="ib_hubunganBank" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                <option ${ib.hubunganBank === 'Tidak Terkait' ? 'selected' : ''}>Tidak Terkait</option>
+                <option ${ib.hubunganBank === 'Terkait' ? 'selected' : ''}>Terkait</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Melanggar BMPK</label>
+              <select id="ib_melanggarBmpk" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                <option ${ib.melanggarBmpk === 'Tidak' ? 'selected' : ''}>Tidak</option>
+                <option ${ib.melanggarBmpk === 'Ya' ? 'selected' : ''}>Ya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Melampaui BWMK</label>
+              <select id="ib_melampauiBwmk" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                <option ${ib.melampauiBwmk === 'Tidak' ? 'selected' : ''}>Tidak</option>
+                <option ${ib.melampauiBwmk === 'Ya' ? 'selected' : ''}>Ya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Yang Menerima Berkas</label>
+              <input type="text" id="ib_yangMenerima" value="${escHtml(ib.yangMenerima || (loggedInStaff ? loggedInStaff.name : ''))}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Analis Kredit</label>
+              <input type="text" id="ib_analisKredit" value="${escHtml(ib.analisKredit || '')}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Pemimpin Seksi Perkreditan</label>
+              <input type="text" id="ib_pemimpinSeksi" value="${escHtml(ib.pemimpinSeksi || '')}" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2">
+            <div>
+              <label class="block font-bold mb-1">Keputusan Status Validasi</label>
+              <select id="ib_statusVerifikasi" class="w-full border-2 border-[#0a5296] rounded-lg px-3 py-2 font-bold bg-white">
+                <option ${app.statusVerifikasi === 'Menunggu Verifikasi' ? 'selected' : ''}>Menunggu Verifikasi</option>
+                <option ${app.statusVerifikasi === 'Perlu Perbaikan' ? 'selected' : ''}>Perlu Perbaikan</option>
+                <option ${app.statusVerifikasi === 'Tervalidasi / Lolos' ? 'selected' : ''}>Tervalidasi / Lolos</option>
+                <option ${app.statusVerifikasi === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Catatan Verifikator / Kekurangan Berkas</label>
+              <input type="text" id="ib_catatanPetugas" value="${escHtml(app.catatanPetugas || '')}" class="w-full border rounded-lg px-3 py-2 bg-white" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="simpanValidasiPetugas()" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow">
+              💾 Simpan Hasil Verifikasi &amp; Validasi
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalVerifikasi').classList.remove('hidden');
+    }
+
+    async function simpanValidasiPetugas() {
+      const idx = applicationsCache.findIndex(a => a.id === currentEditingId);
+      if (idx === -1) return;
+
+      const updatedFiles = { ...(applicationsCache[idx].files || {}) };
+      DOKUMEN_SYARAT.forEach(doc => {
+        const chk = document.getElementById(`verif_doc_${doc.id}`);
+        if (updatedFiles[doc.id] && chk) {
+          updatedFiles[doc.id].verified = chk.checked;
+        }
+      });
+
+      const updatedInternal = {
+        noCif: document.getElementById('ib_noCif').value,
+        namaAo: document.getElementById('ib_namaAo').value,
+        noRegisterSlik: document.getElementById('ib_noRegisterSlik').value,
+        hubunganBank: document.getElementById('ib_hubunganBank').value,
+        melanggarBmpk: document.getElementById('ib_melanggarBmpk').value,
+        melampauiBwmk: document.getElementById('ib_melampauiBwmk').value,
+        yangMenerima: document.getElementById('ib_yangMenerima').value,
+        analisKredit: document.getElementById('ib_analisKredit').value,
+        pemimpinSeksi: document.getElementById('ib_pemimpinSeksi').value,
+        diperiksaOleh: loggedInStaff ? `${loggedInStaff.name} (${loggedInStaff.username})` : ''
+      };
+
+      const nextStatus = document.getElementById('ib_statusVerifikasi').value;
+      const nextNotes = document.getElementById('ib_catatanPetugas').value;
+
+      applicationsCache[idx].files = updatedFiles;
+      applicationsCache[idx].internalBank = updatedInternal;
+      applicationsCache[idx].statusVerifikasi = nextStatus;
+      applicationsCache[idx].catatanPetugas = nextNotes;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('pengajuan_kredit')
+          .update({
+            files: updatedFiles,
+            internal_bank: updatedInternal,
+            status_verifikasi: nextStatus,
+            catatan_petugas: nextNotes
+          })
+          .eq('id', currentEditingId);
+
+        if (error) {
+          alert('❌ Gagal update ke Supabase: ' + error.message);
+          return;
+        }
+      } else {
+        localStorage.setItem('bs_buol_applications', JSON.stringify(applicationsCache));
+      }
+
+      await syncToGas('updateVerification', {
+        id: currentEditingId,
+        files: updatedFiles,
+        internalBank: updatedInternal,
+        statusVerifikasi: nextStatus,
+        catatanPetugas: nextNotes
+      });
+
+      updateBadge();
+      renderPetugasTable();
+      closeModal();
+      alert('✅ Hasil verifikasi & validasi tersimpan!');
+    }
+
+    function closeModal() {
+      document.getElementById('modalVerifikasi').classList.add('hidden');
+    }
+
+    // ==================== CETAK 8 HALAMAN DOKUMEN RESMI ====================
+    function buildDocHeader(regNo, pageNum, subtitle) {
+      return `
+        <div class="doc-header">
+          <div class="doc-header-left">
+            <div class="doc-logo-placeholder">BANK<br/>SULTENG</div>
+            <div>
+              <div style="font-weight:800; font-size:11pt; color:#063d73;">PT. BANK PEMBANGUNAN DAERAH SULAWESI TENGAH</div>
+              <div style="font-size:9pt; font-weight:700; color:#334155;">CABANG BUOL • ${escHtml(subtitle)}</div>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:8.5pt; color:#475569;">
+            <div>No. Reg: <strong>${escHtml(regNo)}</strong></div>
+            <div>Halaman <strong>${pageNum}</strong> dari <strong>8</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function cetakFormulirResmi(targetId) {
+      const idToPrint = targetId || currentEditingId;
+      const app = applicationsCache.find(a => a.id === idToPrint);
+      if (!app) {
+        alert('Data permohonan tidak ditemukan untuk dicetak.');
+        return;
+      }
+
+      const d = app.data || {};
+      const ib = app.internalBank || {};
+      const tglCetak = app.tanggalPengajuan || new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      const slikList = Array.isArray(d.slikJenis) ? d.slikJenis.join(', ') : (d.slikJenis || 'IDI, DHBI, BWCCS');
+
+      const checklistRows = DOKUMEN_SYARAT.map((doc, idx) => {
+        const ada = app.files && app.files[doc.id];
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${escHtml(doc.label)}</td>
+            <td style="text-align:center;">${ada ? '☑ ADA' : '☐ TIDAK'}</td>
+            <td style="text-align:center;">${ada && ada.verified ? '☑ VALID' : '☐ BELUM'}</td>
+            <td>${escHtml(ada ? ada.name : '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // HALAMAN 1: CHECKLIST KELENGKAPAN BERKAS
+      const page1 = `
+        <div class="doc-page">
+          ${buildDocHeader(app.id, 1, 'CHECKLIST KELENGKAPAN BERKAS PENGAJUAN KREDIT')}
+          <div class="doc-title">Lembar Checklist Persyaratan Kredit</div>
+          <table class="doc-table">
+            <tr>
+              <th style="width:24%;">No. Registrasi / Tgl</th>
+              <td style="width:26%;"><strong>${escHtml(app.id)}</strong> (${escHtml(tglCetak)})</td>
+              <th style="width:24%;">Status Verifikasi</th>
+              <td style="width:26%;"><strong>${escHtml(app.statusVerifikasi)}</strong></td>
+            </tr>
+            <tr>
+              <th>Nama Pemohon</th>
+              <td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td>
+              <th>NIK / NIP</th>
+              <td>${escHtml(d.nik || '-')} / ${escHtml(d.nip || '-')}</td>
+            </tr>
+            <tr>
+              <th>Instansi / Pekerjaan</th>
+              <td>${escHtml(d.namaInstansi || '-')} (${escHtml(d.jenisDebitur || '-')})</td>
+              <th>Plafon &amp; Tenor</th>
+              <td><strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bln)</td>
+            </tr>
+          </table>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width:6%; text-align:center;">No</th>
+                <th style="width:46%;">Uraian Dokumen Persyaratan</th>
+                <th style="width:14%; text-align:center;">Berkas</th>
+                <th style="width:14%; text-align:center;">Validasi</th>
+                <th style="width:20%;">Keterangan / File</th>
+              </tr>
+            </thead>
+            <tbody>${checklistRows}</tbody>
+          </table>
+
+          <div style="font-size:8.5pt; color:#334155; margin-bottom:10px;">
+            <strong>Catatan Pemeriksa:</strong> ${escHtml(app.catatanPetugas || 'Map Snelhekter Plastik Kuning • Kelengkapan berkas disesuaikan dengan ketentuan kredit Bank Sulteng Cabang Buol.')}
+          </div>
+
+          <div class="doc-sig-grid">
+            <div class="doc-sig-box">
+              <div>Pemohon Kredit,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaLengkap || '................................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Petugas Penerima / Verifikator,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.yangMenerima || '................................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 2: FORMULIR PERMOHONAN KREDIT (DATA PRIBADI, KELUARGA & PEKERJAAN)
+      const page2 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 2, 'FORMULIR PERMOHONAN KREDIT')}
+          <div class="doc-title">Formulir Aplikasi Permohonan Kredit</div>
+
+          <div class="doc-section-bar">I. Data Pribadi Pemohon</div>
+          <table class="doc-table">
+            <tr><th style="width:30%;">Jenis Debitur / Permohonan</th><td>${escHtml(d.jenisDebitur || '-')} — ${escHtml(d.jenisPermohonan || '-')} (${escHtml(d.jenisProduk || '-')})</td></tr>
+            <tr><th>Nama Lengkap &amp; Gelar</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
+            <tr><th>NIK KTP / NPWP</th><td>${escHtml(d.nik || '-')} / ${escHtml(d.npwp || '-')}</td></tr>
+            <tr><th>Tempat, Tanggal Lahir</th><td>${escHtml(d.tempatLahir || '-')}, ${escHtml(d.tanggalLahir || '-')} (${escHtml(d.jenisKelamin || '-')})</td></tr>
+            <tr><th>Nama Gadis Ibu Kandung</th><td><strong>${escHtml(d.namaIbuKandung || '-')}</strong></td></tr>
+            <tr><th>Alamat Sekarang / Domisili</th><td>${escHtml(d.alamatSekarang || '-')} — Kec. ${escHtml(d.kecamatanDomisili || '-')}</td></tr>
+            <tr><th>Alamat Sesuai KTP</th><td>${escHtml(d.alamatKtp || '-')} — Kec. ${escHtml(d.kecamatanKtp || '-')}</td></tr>
+            <tr><th>No. HP / Pendidikan / Tanggungan</th><td>${escHtml(d.noHp || '-')} | ${escHtml(d.pendidikan || '-')} | ${escHtml(d.jumlahTanggungan || '0')} Orang</td></tr>
+            <tr><th>Status Rumah &amp; Lama Tinggal</th><td>${escHtml(d.statusRumah || '-')} (${escHtml(d.lamaMenempati || '0')} Tahun)</td></tr>
+            <tr><th>Status Perkawinan</th><td>${escHtml(d.statusNikah || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">II. Data Pasangan (Suami / Istri)</div>
+          <table class="doc-table">
+            <tr><th style="width:30%;">Nama Lengkap Pasangan</th><td>${escHtml(d.namaPasangan || '-')}</td></tr>
+            <tr><th>NIK / TTL Pasangan</th><td>${escHtml(d.nikPasangan || '-')} / ${escHtml(d.ttlPasangan || '-')}</td></tr>
+            <tr><th>Pekerjaan &amp; Instansi Pasangan</th><td>${escHtml(d.pekerjaanPasangan || '-')} — ${escHtml(d.instansiPasangan || '-')}</td></tr>
+            <tr><th>No. HP Pasangan</th><td>${escHtml(d.hpPasangan || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">III. Data Pekerjaan &amp; Penghasilan</div>
+          <table class="doc-table">
+            <tr><th style="width:30%;">NIP / Jabatan / Lama Kerja</th><td>${escHtml(d.nip || '-')} | ${escHtml(d.jabatan || '-')} (${escHtml(d.lamaBekerja || '0')} Tahun)</td></tr>
+            <tr><th>Instansi / OPD / Perusahaan</th><td><strong>${escHtml(d.namaInstansi || '-')}</strong> (Telp: ${escHtml(d.telpKantor || '-')})</td></tr>
+            <tr><th>Alamat Kantor</th><td>${escHtml(d.alamatKantor || '-')}</td></tr>
+            <tr><th>Penghasilan Kotor / Bersih / Lainnya</th><td>Kotor: ${fmtRp(d.penghasilanKotor)} | Bersih: <strong>${fmtRp(d.gajiBersih)}</strong> | Tambahan: ${fmtRp(d.penghasilanTambahan)}</td></tr>
+          </table>
+        </div>
+      `;
+
+      // HALAMAN 3: SURAT PERNYATAAN & KUASA PEMOHON KREDIT
+      const page3 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 3, 'SURAT PERNYATAAN & KUASA PEMOHON KREDIT')}
+          <div class="doc-title">Surat Pernyataan dan Kuasa Pemohon Kredit</div>
+
+          <p style="margin-bottom:8px;">Yang bertanda tangan di bawah ini:</p>
+          <table class="doc-table">
+            <tr><th style="width:28%;">Nama Lengkap</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
+            <tr><th>NIK / NIP</th><td>${escHtml(d.nik || '-')} / ${escHtml(d.nip || '-')}</td></tr>
+            <tr><th>Jabatan / Instansi</th><td>${escHtml(d.jabatan || '-')} — ${escHtml(d.namaInstansi || '-')}</td></tr>
+            <tr><th>Alamat Tempat Tinggal</th><td>${escHtml(d.alamatSekarang || '-')}</td></tr>
+            <tr><th>No. HP / Rekening</th><td>${escHtml(d.noHp || '-')} / No. Rek: ${escHtml(d.noRekening || '-')}</td></tr>
+          </table>
+
+          <p style="margin-bottom:6px;">Dengan ini menyatakan serta memberikan kuasa penuh kepada <strong>PT. Bank Pembangunan Daerah Sulawesi Tengah (Bank Sulteng) Cabang Buol</strong> untuk hal-hal sebagai berikut:</p>
+          <ol style="padding-left:20px; margin-bottom:12px; font-size:9.5pt;">
+            <li style="margin-bottom:5px;">Seluruh data, keterangan, dan dokumen yang saya sampaikan dalam permohonan kredit sebesar <strong>${fmtRp(d.jumlahKredit)}</strong> jangka waktu <strong>${escHtml(d.jangkaWaktu || '-')}</strong> bulan adalah benar, sah, dan dapat dipertanggungjawabkan.</li>
+            <li style="margin-bottom:5px;">Memberikan kuasa kepada Bank Sulteng untuk melakukan pemeriksaan/pengecekan informasi debitur (SLIK OJK / BI / referensi pihak ketiga) serta konfirmasi data ke instansi/bendahara terkait.</li>
+            <li style="margin-bottom:5px;">Apabila permohonan kredit disetujui, saya bersedia tunduk dan terikat pada seluruh ketentuan, syarat-syarat perjanjian kredit, serta peraturan yang berlaku di Bank Sulteng.</li>
+            <li style="margin-bottom:5px;">Bank Sulteng berhak penuh menyetujui, membatasi, atau menolak permohonan kredit tanpa kewajiban memberikan penjelasan atas penolakan tersebut, dan berkas yang diserahkan tidak ditarik kembali.</li>
+            <li style="margin-bottom:5px;">Menyetujui pendaftaran serta penggunaan layanan <strong>Sulteng Mobile</strong> dan memberitahukan secara tertulis apabila terjadi perubahan data diri, kepegawaian, atau penghasilan.</li>
+          </ol>
+
+          <div style="border:1px dashed #475569; padding:6px 10px; font-size:8.5pt; margin-bottom:14px; text-align:center;">
+            <strong>MATERAI TEMPEL Rp 10.000,-</strong> (Tanda tangan melintasi materai &amp; tanggal)
+          </div>
+
+          <div class="doc-sig-grid">
+            <div class="doc-sig-box">
+              <div>Menyetujui / Pasangan,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaPasangan || '................................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Buol, ${escHtml(tglCetak)}<br/>Pemohon Kredit,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaLengkap || '................................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 4: LAMPIRAN RINCIAN KREDIT, AGUNAN & KONTAK DARURAT
+      const page4 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 4, 'LAMPIRAN RINCIAN KREDIT, AGUNAN & KONTAK DARURAT')}
+          <div class="doc-title">Lampiran Rincian Fasilitas Kredit, Agunan &amp; Kontak Darurat</div>
+
+          <div class="doc-section-bar">I. Rincian Permohonan Kredit</div>
+          <table class="doc-table">
+            <tr><th style="width:32%;">Jumlah Kredit Dimohon</th><td><strong>${fmtRp(d.jumlahKredit)}</strong></td></tr>
+            <tr><th>Jangka Waktu / Sifat Kredit</th><td>${escHtml(d.jangkaWaktu || '-')} Bulan / ${escHtml(d.sifatKredit || '-')}</td></tr>
+            <tr><th>Cara Pembayaran Angsuran</th><td>${escHtml(d.caraBayar || '-')} (No. Rek: ${escHtml(d.noRekening || '-')})</td></tr>
+            <tr><th>Tujuan Penggunaan Kredit</th><td>${escHtml(d.tujuanKredit || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">II. Fasilitas Kredit Sebelumnya (Jika Ada)</div>
+          <table class="doc-table">
+            <tr><th style="width:32%;">Besar Kredit Sebelumnya</th><td>${fmtRp(d.kreditSebelumnya)}</td></tr>
+            <tr><th>No. Rekening / PK Lama</th><td>${escHtml(d.noPkLama || '-')}</td></tr>
+            <tr><th>Tanggal Realisasi Kredit Lama</th><td>${escHtml(d.tglRealisasiLama || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">III. Data Agunan / Jaminan</div>
+          <table class="doc-table">
+            <tr><th style="width:32%;">Jenis Jaminan Utama</th><td><strong>${escHtml(d.jenisJaminan || '-')}</strong></td></tr>
+            <tr><th>Nomor SK / Sertifikat / BPKB</th><td>${escHtml(d.nomorAgunan || '-')}</td></tr>
+            <tr><th>Atas Nama Pemilik Agunan</th><td>${escHtml(d.atasNamaAgunan || '-')}</td></tr>
+            <tr><th>Detail Tambahan Agunan</th><td>${escHtml(d.detailAgunan || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">IV. Keluarga Tidak Serumah / Kontak Darurat</div>
+          <table class="doc-table">
+            <tr><th style="width:32%;">Nama Kontak Darurat</th><td>${escHtml(d.namaDarurat || '-')} (${escHtml(d.hubunganDarurat || '-')})</td></tr>
+            <tr><th>No. HP Kontak Darurat</th><td>${escHtml(d.hpDarurat || '-')}</td></tr>
+            <tr><th>Alamat Kontak Darurat</th><td>${escHtml(d.alamatDarurat || '-')}</td></tr>
+          </table>
+
+          <div class="doc-sig-grid">
+            <div class="doc-sig-box">
+              <div>Mengetahui Pasangan,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaPasangan || '................................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Pemohon Kredit,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaLengkap || '................................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 5: SURAT REKOMENDASI PIMPINAN / INSTANSI
+      const page5 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 5, 'SURAT REKOMENDASI KEPALA DINAS / PIMPINAN INSTANSI')}
+          <div class="doc-title">Surat Rekomendasi Instansi / Atasan</div>
+
+          <p style="margin-bottom:8px;">Yang bertanda tangan di bawah ini, pejabat pemberi rekomendasi:</p>
+          <table class="doc-table">
+            <tr><th style="width:28%;">Nama Lengkap</th><td><strong>${escHtml(d.namaPimpinan || '-')}</strong></td></tr>
+            <tr><th>NIP</th><td>${escHtml(d.nipPimpinan || '-')}</td></tr>
+            <tr><th>Jabatan</th><td>${escHtml(d.jabatanPimpinan || '-')}</td></tr>
+            <tr><th>Instansi / Unit Kerja</th><td>${escHtml(d.instansiPimpinan || d.namaInstansi || '-')}</td></tr>
+          </table>
+
+          <p style="margin-bottom:8px;">Dengan ini memberikan rekomendasi kepada pegawai / staf di lingkungan kerja kami:</p>
+          <table class="doc-table">
+            <tr><th style="width:28%;">Nama Pegawai</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
+            <tr><th>NIP / Jabatan</th><td>${escHtml(d.nip || '-')} / ${escHtml(d.jabatan || '-')}</td></tr>
+            <tr><th>Unit / Instansi</th><td>${escHtml(d.namaInstansi || '-')}</td></tr>
+            <tr><th>Penghasilan Bersih / Bln</th><td>${fmtRp(d.gajiBersih)}</td></tr>
+            <tr><th>Rencana Plafon &amp; Tenor</th><td><strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bulan)</td></tr>
+          </table>
+
+          <p style="font-size:9.5pt; margin-bottom:14px;">
+            Menerangkan bahwa yang bersangkutan benar aktif bertugas, memiliki kinerja/integritas yang baik, serta diberikan rekomendasi untuk mengajukan fasilitas kredit pada <strong>PT. Bank Sulteng Cabang Buol</strong> sesuai ketentuan dan pemotongan/pembayaran angsuran yang berlaku.
+          </p>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+            <div style="width:55%; text-align:center; font-size:9.5pt;">
+              <div>Buol, ${escHtml(tglCetak)}</div>
+              <div>${escHtml(d.jabatanPimpinan || 'Kepala Instansi / Pimpinan')},</div>
+              <div style="font-size:8pt; color:#64748b; margin-top:4px;">(Cap Instansi &amp; Materai Rp 10.000,-)</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaPimpinan || '................................')} )</strong></div>
+              <div>NIP. ${escHtml(d.nipPimpinan || '........................')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 6: FORM PERMOHONAN INFORMASI DEBITUR / SLIK-IDI
+      const page6 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 6, 'FORMULIR PERMOHONAN INFORMASI DEBITUR (SLIK / IDI)')}
+          <div class="doc-title">Formulir Permohonan Informasi Debitur / SLIK Checking</div>
+
+          <table class="doc-table">
+            <tr><th style="width:32%;">No. Registrasi Pengajuan</th><td><strong>${escHtml(app.id)}</strong></td></tr>
+            <tr><th>Jenis Pemeriksaan Dipilih</th><td><strong>${escHtml(slikList)}</strong></td></tr>
+            <tr><th>Peruntukan Informasi</th><td>${escHtml(d.peruntukanSlik || '01 Penilaian calon debitur')}</td></tr>
+            <tr><th>No. Register SLIK (Internal)</th><td>${escHtml(ib.noRegisterSlik || '-')}</td></tr>
+          </table>
+
+          <div class="doc-section-bar">Data Debitur / Pemohon yang Diperiksa</div>
+          <table class="doc-table">
+            <tr><th style="width:32%;">Nama Lengkap (Sesuai KTP)</th><td><strong>${escHtml(d.namaLengkap || '-')}</strong></td></tr>
+            <tr><th>NIK KTP (16 Digit)</th><td><strong>${escHtml(d.nik || '-')}</strong></td></tr>
+            <tr><th>NPWP</th><td>${escHtml(d.npwp || '-')}</td></tr>
+            <tr><th>Tempat &amp; Tanggal Lahir</th><td>${escHtml(d.tempatLahir || '-')}, ${escHtml(d.tanggalLahir || '-')}</td></tr>
+            <tr><th>Jenis Kelamin</th><td>${escHtml(d.jenisKelamin || '-')}</td></tr>
+            <tr><th>Nama Gadis Ibu Kandung</th><td><strong>${escHtml(d.namaIbuKandung || '-')}</strong></td></tr>
+            <tr><th>Alamat Sesuai KTP</th><td>${escHtml(d.alamatKtp || d.alamatSekarang || '-')}</td></tr>
+          </table>
+
+          <div class="doc-sig-grid">
+            <div class="doc-sig-box">
+              <div>Petugas SLIK / Penerima,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.yangMenerima || '................................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Buol, ${escHtml(tglCetak)}<br/>Pemohon / Debitur,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaLengkap || '................................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 7: FORM PERSETUJUAN & PERMINTAAN SLIK OJK
+      const page7 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 7, 'PERSETUJUAN & PERMINTAAN INFORMASI DEBITUR (SLIK OJK)')}
+          <div class="doc-title">Lembar Persetujuan Permintaan Informasi Debitur (SLIK OJK)</div>
+
+          <p style="font-size:9.5pt; margin-bottom:10px;">
+            Berdasarkan ketentuan Otoritas Jasa Keuangan mengenai Sistem Layanan Informasi Keuangan (SLIK), saya yang bertanda tangan di bawah ini memberikan persetujuan kepada <strong>PT. Bank Pembangunan Daerah Sulawesi Tengah Cabang Buol</strong> untuk memperoleh dan memanfaatkan Informasi Debitur (iDeb) atas nama saya:
+          </p>
+
+          <table class="doc-table">
+            <tr><th style="width:32%;">Nama Debitur</th><td><strong>${escHtml(d.namaLengkap || '-')}</strong></td></tr>
+            <tr><th>NIK / No. Identitas</th><td><strong>${escHtml(d.nik || '-')}</strong></td></tr>
+            <tr><th>NPWP</th><td>${escHtml(d.npwp || '-')}</td></tr>
+            <tr><th>Tempat, Tanggal Lahir</th><td>${escHtml(d.tempatLahir || '-')}, ${escHtml(d.tanggalLahir || '-')}</td></tr>
+            <tr><th>Nama Ibu Kandung</th><td>${escHtml(d.namaIbuKandung || '-')}</td></tr>
+            <tr><th>Alamat Domisili</th><td>${escHtml(d.alamatSekarang || '-')}</td></tr>
+          </table>
+
+          <p style="font-size:9pt; color:#334155; margin-bottom:12px;">
+            Persetujuan ini diberikan untuk keperluan analisis kelayakan fasilitas kredit, pengelolaan risiko, dan pemenuhan ketentuan perbankan yang berlaku.
+          </p>
+
+          <div class="doc-sig-grid">
+            <div class="doc-sig-box">
+              <div>Mengetahui Petugas Bank Sulteng,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.namaAo || ib.yangMenerima || '................................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Buol, ${escHtml(tglCetak)}<br/>Yang Memberikan Persetujuan,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(d.namaLengkap || '................................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // HALAMAN 8: LEMBAR VERIFIKASI & PERSETUJUAN INTERNAL BANK
+      const page8 = `
+        <div class="doc-page page-break">
+          ${buildDocHeader(app.id, 8, 'LEMBAR VERIFIKASI & CATATAN INTERNAL BANK SULTENG')}
+          <div class="doc-title">Lembar Pemeriksaan &amp; Validasi Internal Bank</div>
+
+          <table class="doc-table">
+            <tr><th style="width:34%;">Nomor Registrasi / Tanggal</th><td><strong>${escHtml(app.id)}</strong> / ${escHtml(tglCetak)}</td></tr>
+            <tr><th>Nomor CIF Debitur</th><td>${escHtml(ib.noCif || '-')}</td></tr>
+            <tr><th>Nama Pemohon / NIK</th><td><strong>${escHtml(d.namaLengkap || '-')}</strong> / ${escHtml(d.nik || '-')}</td></tr>
+            <tr><th>Jumlah Kredit &amp; Jangka Waktu</th><td><strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bulan)</td></tr>
+            <tr><th>Nama AO / Referral</th><td>${escHtml(ib.namaAo || '-')}</td></tr>
+            <tr><th>Hubungan dengan Bank</th><td>${escHtml(ib.hubunganBank || 'Tidak Terkait')}</td></tr>
+            <tr><th>Melanggar BMPK / Melampaui BWMK</th><td>BMPK: <strong>${escHtml(ib.melanggarBmpk || 'Tidak')}</strong> | BWMK: <strong>${escHtml(ib.melampauiBwmk || 'Tidak')}</strong></td></tr>
+            <tr><th>No. Register SLIK Checking</th><td>${escHtml(ib.noRegisterSlik || '-')}</td></tr>
+            <tr><th>Status Validasi Akhir</th><td><strong>${escHtml(app.statusVerifikasi)}</strong></td></tr>
+            <tr><th>Catatan Verifikator / Analis</th><td>${escHtml(app.catatanPetugas || '-')}</td></tr>
+          </table>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:18px; font-size:9pt;">
+            <div class="doc-sig-box">
+              <div>Yang Menerima Berkas,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.yangMenerima || '.........................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Analis Kredit,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.analisKredit || '.........................')} )</strong></div>
+            </div>
+            <div class="doc-sig-box">
+              <div>Pemimpin Seksi Perkreditan,</div>
+              <div class="doc-sig-space"></div>
+              <div><strong>( ${escHtml(ib.pemimpinSeksi || '.........................')} )</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML =
+        page1 + page2 + page3 + page4 + page5 + page6 + page7 + page8;
+
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+  </script>
+</body>
+</html>
