@@ -1,36 +1,23 @@
-/* ==========================================================================
-   E-FORM PENGAJUAN KREDIT - PT. BANK SULTENG CABANG BUOL
-   File: style.css
-   ========================================================================== */
-
-:root {
-  --bs-navy: #063d73;
-  --bs-blue: #0a5296;
-  --bs-sky: #1682c4;
-  --bs-gold: #fbbf24;
-  --bs-gold-dark: #f59e0b;
-}
-
-/* Tampilan Layar Normal */
-.print-only {
-  display: none;
-}
-
+/* Gaya Utama E-Form Pengajuan Kredit - PT. Bank Sulteng Cabang Buol */
 .bs-header-bg {
-  background: linear-gradient(135deg, #063d73 0%, #0a5296 55%, #1682c4 100%);
+  background: linear-gradient(135deg, #063d73 0%, #0a5296 65%, #0d63b3 100%);
 }
 
 .step-active {
   background-color: #0a5296;
   color: #ffffff;
-  border-color: #0a5296;
-  box-shadow: 0 4px 12px rgba(10, 82, 150, 0.25);
+  border-color: #063d73;
+  box-shadow: 0 2px 6px rgba(6, 61, 115, 0.25);
 }
 
 .step-done {
-  background-color: #0e7490;
-  color: #ffffff;
-  border-color: #0e7490;
+  background-color: #e0f2fe;
+  color: #063d73;
+  border-color: #7dd3fc;
+}
+
+.print-only {
+  display: none;
 }
 
 /* Gaya Dokumen Cetak 8 Halaman (A4 Presisi) */
@@ -61,22 +48,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.doc-logo-placeholder {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  background: #063d73;
-  color: #fbbf24;
-  font-weight: 800;
-  font-size: 7.5pt;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.05;
-  flex-shrink: 0;
 }
 
 .doc-logo-img {
@@ -187,11 +158,6 @@
     break-before: page !important;
   }
 
-   .doc-logo-img {
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-   
   .doc-table,
   .doc-table tr {
     page-break-inside: avoid;
@@ -206,7 +172,7 @@
   }
 
   .doc-section-bar,
-  .doc-logo-placeholder {
+  .doc-logo-img {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
