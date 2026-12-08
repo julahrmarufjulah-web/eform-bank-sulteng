@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Form Pengajuan Kredit (Supabase) - PT. Bank Sulteng Cabang Buol</title>
+  <title>E-Form Pengajuan Kredit - PT. Bank Sulteng Cabang Buol</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -36,15 +36,15 @@
         <span id="dbStatusBadge" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-black/25 text-amber-200">
           ⏳ Mengecek Koneksi...
         </span>
-        <button onclick="openConfigModal()" class="text-xs bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openConfigModal()" class="text-xs bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-2 rounded-lg transition">
           ⚙️ Konfigurasi Supabase
         </button>
         <nav class="flex items-center gap-1.5 bg-black/20 p-1 rounded-xl">
-          <button id="btnNavPemohon" onclick="switchView('pemohon')"
+          <button type="button" id="btnNavPemohon" onclick="switchView('pemohon')"
             class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-red-800 shadow transition">
             📝 Formulir Pemohon
           </button>
-          <button id="btnNavPetugas" onclick="openPetugasLogin()"
+          <button type="button" id="btnNavPetugas" onclick="openPetugasLogin()"
             class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/10 transition flex items-center gap-1.5">
             🛡️ Menu Petugas
             <span id="badgePending" class="bg-amber-400 text-slate-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
@@ -62,7 +62,7 @@
       <div class="bg-white border-l-4 border-red-700 rounded-xl shadow-sm p-4 mb-6 flex flex-wrap justify-between items-center gap-3">
         <div>
           <h2 class="font-bold text-slate-800">Formulir Permohonan Kredit & SLIK Checking</h2>
-          <p class="text-xs text-slate-500">Lengkapi seluruh data sesuai dokumen asli. File yang diunggah akan disimpan ke Supabase Storage (atau LocalStorage jika mode lokal aktif).</p>
+          <p class="text-xs text-slate-500">Lengkapi seluruh data sesuai dokumen asli. File yang diunggah disimpan ke Supabase Storage (atau LocalStorage jika mode lokal aktif).</p>
         </div>
         <button type="button" onclick="isiContohOtomatis()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold px-3 py-1.5 rounded-lg border border-amber-300">
           ⚡ Isi Contoh Data (Demo)
@@ -534,7 +534,7 @@
           <div class="flex flex-wrap justify-between items-center border-b pb-2 gap-2">
             <div>
               <h3 class="text-base font-bold text-red-800">I. Checklist & Upload Dokumen Persyaratan</h3>
-              <p class="text-xs text-slate-500">Format: PDF, JPG, JPEG, PNG (Maks. 5 MB per file). File diunggah langsung ke Supabase Storage saat dikirim.</p>
+              <p class="text-xs text-slate-500">Format: PDF, JPG, JPEG, PNG (Maks. 5 MB per file). File diunggah ke Supabase Storage saat dikirim.</p>
             </div>
             <span class="text-xs bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-lg font-medium">
               Berkas Fisik: Map Snelhekter Plastik Kuning
@@ -597,7 +597,7 @@
           <h2 class="text-xl font-bold">Verifikasi & Validasi Permohonan Kredit</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="loadApplications()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs font-semibold">
+          <button type="button" onclick="loadApplications()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs font-semibold">
             🔄 Refresh Data
           </button>
           <input type="text" id="searchInput" onkeyup="renderPetugasTable()" placeholder="Cari Nama / NIK / No. Reg..." class="px-3 py-2 rounded-lg text-slate-900 text-xs w-52" />
@@ -638,10 +638,10 @@
             <p class="text-xs text-red-100" id="modalSubtitle"></p>
           </div>
           <div class="flex gap-2">
-            <button onclick="cetakFormulirResmi()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs">
+            <button type="button" onclick="cetakFormulirResmi()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs">
               🖨️ Cetak Formulir Lengkap
             </button>
-            <button onclick="closeModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
+            <button type="button" onclick="closeModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
           </div>
         </div>
         <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto" id="modalBodyContent"></div>
@@ -656,17 +656,17 @@
             <h3 class="font-bold text-base">Konfigurasi Supabase (Database + Storage)</h3>
             <p class="text-xs text-slate-300">Hubungkan ke project Supabase Anda atau biarkan kosong untuk Mode Lokal (Browser).</p>
           </div>
-          <button onclick="closeConfigModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
+          <button type="button" onclick="closeConfigModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Tutup</button>
         </div>
         <div class="p-6 space-y-4 text-xs">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-bold mb-1">Supabase Project URL</label>
-              <input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" class="w-full border rounded-lg px-3 py-2" />
+              <input type="text" id="cfgUrl" placeholder="https://hefedytazfqhrutzmazr.supabase.co" class="w-full border rounded-lg px-3 py-2" />
             </div>
             <div>
-              <label class="block font-bold mb-1">Supabase Anon / Public Key</label>
-              <input type="text" id="cfgKey" placeholder="eyJhbGciOi..." class="w-full border rounded-lg px-3 py-2" />
+              <label class="block font-bold mb-1">Supabase Publishable / Anon Key</label>
+              <input type="text" id="cfgKey" placeholder="sb_publishable_... atau eyJhbGciOi..." class="w-full border rounded-lg px-3 py-2" />
             </div>
             <div>
               <label class="block font-bold mb-1">Nama Bucket Storage</label>
@@ -679,10 +679,10 @@
           </div>
 
           <div class="flex justify-end gap-2">
-            <button onclick="resetSupabaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg">
+            <button type="button" onclick="resetSupabaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg">
               Gunakan Mode Lokal Saja
             </button>
-            <button onclick="saveSupabaseConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-lg">
+            <button type="button" onclick="saveSupabaseConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-lg">
               💾 Simpan & Hubungkan Supabase
             </button>
           </div>
@@ -760,18 +760,30 @@ create policy "Allow public read berkas" on storage.objects
       { id: 'doc_agunan', label: '13. Dokumen Agunan Tambahan (Sertifikat + PBB / BPKB + STNK jika ada)', wajib: false }
     ];
 
+    const DEFAULT_SUPABASE_URL = 'https://hefedytazfqhrutzmazr.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_2VtxfezeSsTh1ZLtqnDNqA_k5m19wV0';
+
     let selectedFilesMap = {};
     let currentEditingId = null;
     let applicationsCache = [];
     let supabaseClient = null;
 
     function getConfig() {
-      return JSON.parse(localStorage.getItem('bs_buol_supabase_cfg') || JSON.stringify({
-        url: '',
-        anonKey: '',
-        bucket: 'berkas-kredit-banksulteng',
-        pin: '1234'
-      }));
+      const saved = JSON.parse(localStorage.getItem('bs_buol_supabase_cfg') || 'null');
+      if (!saved) {
+        return {
+          url: DEFAULT_SUPABASE_URL,
+          anonKey: DEFAULT_SUPABASE_KEY,
+          bucket: 'berkas-kredit-banksulteng',
+          pin: '1234'
+        };
+      }
+      return {
+        url: saved.url || '',
+        anonKey: saved.anonKey || '',
+        bucket: saved.bucket || 'berkas-kredit-banksulteng',
+        pin: saved.pin || '1234'
+      };
     }
 
     function initSupabase() {
@@ -817,7 +829,7 @@ create policy "Allow public read berkas" on storage.objects
       initSupabase();
       closeConfigModal();
       await loadApplications();
-      alert('✅ Konfigurasi disimpan!');
+      alert('✅ Konfigurasi Supabase disimpan!');
     }
 
     async function resetSupabaseConfig() {
@@ -1156,7 +1168,7 @@ Silakan bawa berkas fisik menggunakan Map Snelhekter Kuning ke PT. Bank Sulteng 
               <span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeColor}">${app.statusVerifikasi}</span>
             </td>
             <td class="p-3.5 text-center">
-              <button onclick="openVerifikasiModal('${app.id}')" class="bg-red-700 hover:bg-red-800 text-white font-semibold px-3 py-1.5 rounded-lg">
+              <button type="button" onclick="openVerifikasiModal('${app.id}')" class="bg-red-700 hover:bg-red-800 text-white font-semibold px-3 py-1.5 rounded-lg">
                 🔍 Periksa & Validasi
               </button>
             </td>
@@ -1297,7 +1309,7 @@ Silakan bawa berkas fisik menggunakan Map Snelhekter Kuning ke PT. Bank Sulteng 
           </div>
 
           <div class="flex justify-end gap-2 pt-2">
-            <button onclick="simpanValidasiPetugas()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow">
+            <button type="button" onclick="simpanValidasiPetugas()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow">
               💾 Simpan Hasil Verifikasi & Validasi
             </button>
           </div>
