@@ -1,0 +1,189 @@
+/* ==========================================================================
+   E-FORM PENGAJUAN KREDIT - PT. BANK SULTENG CABANG BUOL
+   File: style.css
+   ========================================================================== */
+
+:root {
+  --bs-navy: #063d73;
+  --bs-blue: #0a5296;
+  --bs-sky: #1682c4;
+  --bs-gold: #fbbf24;
+  --bs-gold-dark: #f59e0b;
+}
+
+/* Tampilan Layar Normal */
+.print-only {
+  display: none;
+}
+
+.bs-header-bg {
+  background: linear-gradient(135deg, #063d73 0%, #0a5296 55%, #1682c4 100%);
+}
+
+.step-active {
+  background-color: #0a5296;
+  color: #ffffff;
+  border-color: #0a5296;
+  box-shadow: 0 4px 12px rgba(10, 82, 150, 0.25);
+}
+
+.step-done {
+  background-color: #0e7490;
+  color: #ffffff;
+  border-color: #0e7490;
+}
+
+/* Gaya Dokumen Cetak 8 Halaman */
+.doc-page {
+  background: #ffffff;
+  color: #0f172a;
+  font-family: "Arial", "Helvetica Neue", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.42;
+  padding: 18px 22px;
+  max-width: 210mm;
+  margin: 0 auto 18px auto;
+  border: 1px solid #cbd5e1;
+  box-sizing: border-box;
+}
+
+.doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2.5px solid #063d73;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.doc-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-logo-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #063d73;
+  color: #fbbf24;
+  font-weight: 800;
+  font-size: 9pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.doc-title {
+  text-align: center;
+  font-weight: 800;
+  font-size: 12pt;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #063d73;
+  margin: 8px 0 12px 0;
+  text-decoration: underline;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 9.5pt;
+}
+
+.doc-table th,
+.doc-table td {
+  border: 1px solid #334155;
+  padding: 5px 7px;
+  vertical-align: top;
+}
+
+.doc-table th {
+  background-color: #eff6ff;
+  color: #063d73;
+  font-weight: 700;
+  text-align: left;
+}
+
+.doc-section-bar {
+  background-color: #063d73;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 9.5pt;
+  padding: 4px 8px;
+  margin: 10px 0 6px 0;
+  text-transform: uppercase;
+}
+
+.doc-sig-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 18px;
+  font-size: 9.5pt;
+}
+
+.doc-sig-box {
+  text-align: center;
+  padding-top: 6px;
+}
+
+.doc-sig-space {
+  height: 58px;
+}
+
+/* Aturan Khusus Cetak (@media print) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm 14mm 12mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+  }
+
+  .doc-page {
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .doc-table th {
+    background-color: #f1f5f9 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .doc-section-bar,
+  .doc-logo-placeholder {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
