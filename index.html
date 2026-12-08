@@ -1559,21 +1559,27 @@
     }
 
     // ==================== STEPPER & UPLOAD ====================
-    function renderUploadChecklist() {
-      const container = document.getElementById('checklistUploadContainer');
-      container.innerHTML = DOKUMEN_SYARAT.map(doc => `
-        <div class="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-sky-50/40">
-          <div>
-            <div class="text-xs font-bold text-slate-800">${escHtml(doc.label)} ${doc.wajib ? '<span class="text-amber-600">*</span>' : ''}</div>
-            <div id="status_${doc.id}" class="text-[11px] text-slate-400 mt-0.5">Belum ada file dipilih (Status: Tidak Ada)</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <input type="file" id="file_${doc.id}" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event, '${doc.id}')"
-              class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-[#063d73] hover:file:bg-sky-200" />
-          </div>
+   function renderUploadChecklist() {
+  const container = document.getElementById('checklistUploadContainer');
+  container.innerHTML = DOKUMEN_SYARAT.map(doc => `
+    <div class="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-sky-50/40 ${doc.isFormulirLainnya ? 'bg-amber-50/40' : ''}">
+      <div>
+        <div class="text-xs font-bold text-slate-800">
+          ${escHtml(doc.label)} ${doc.wajib ? '<span class="text-amber-600">*</span>' : ''}
         </div>
-      `).join('');
-    }
+        ${doc.isFormulirLainnya
+          ? `<div class="text-[11px] text-amber-800 mt-0.5">Khusus berkas formulir lain yang telah diunduh &amp; diisi pemohon (jika lebih dari 1 lembar, satukan dalam 1 file PDF/gambar).</div>`
+          : ''
+        }
+        <div id="status_${doc.id}" class="text-[11px] text-slate-400 mt-0.5">Belum ada file dipilih (Status: Tidak Ada)</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="file" id="file_${doc.id}" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event, '${doc.id}')"
+          class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-[#063d73] hover:file:bg-sky-200" />
+      </div>
+    </div>
+  `).join('');
+}
 
     function handleFileSelect(event, docId) {
       const file = event.target.files[0];
