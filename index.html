@@ -14,10 +14,8 @@
   <header class="bs-header-bg text-white shadow-lg border-b-4 border-amber-400 no-print">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-xl bg-white text-[#063d73] font-extrabold text-xs flex flex-col items-center justify-center shadow border-2 border-amber-400 leading-tight shrink-0">
-          <span>BANK</span>
-          <span class="text-[#0a5296]">SULTENG</span>
-        </div>
+        <img src="./bpd.png" alt="Logo Bank Sulteng"
+  class="w-12 h-12 rounded-xl object-cover shadow border-2 border-amber-400 shrink-0 bg-[#063d73]" />
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] uppercase tracking-widest bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">
@@ -1773,11 +1771,11 @@
     }
 
     // ==================== CETAK 8 HALAMAN DOKUMEN RESMI ====================
-    function buildDocHeader(regNo, pageNum, subtitle) {
+   function buildDocHeader(regNo, pageNum, subtitle) {
       return `
         <div class="doc-header">
           <div class="doc-header-left">
-            <div class="doc-logo-placeholder">BANK<br/>SULTENG</div>
+            <img src="./bpd.png" alt="Logo Bank Sulteng" class="doc-logo-img" />
             <div>
               <div style="font-weight:800; font-size:11pt; color:#063d73;">PT. BANK PEMBANGUNAN DAERAH SULAWESI TENGAH</div>
               <div style="font-size:9pt; font-weight:700; color:#334155;">CABANG BUOL • ${escHtml(subtitle)}</div>
@@ -1790,7 +1788,6 @@
         </div>
       `;
     }
-
     function cetakFormulirResmi(targetId) {
       const idToPrint = targetId || currentEditingId;
       const app = applicationsCache.find(a => a.id === idToPrint);
