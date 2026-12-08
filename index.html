@@ -15,7 +15,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
         <img src="./bpd.png" alt="Logo Bank Sulteng"
-  class="w-12 h-12 rounded-xl object-cover shadow border-2 border-amber-400 shrink-0 bg-[#063d73]" />
+          class="w-12 h-12 rounded-xl object-cover shadow border-2 border-amber-400 shrink-0 bg-[#063d73]" />
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] uppercase tracking-widest bg-amber-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">
@@ -29,7 +29,7 @@
             E-Form Aplikasi Permohonan Kredit &amp; Pemberkasan
           </h1>
           <p class="text-xs text-sky-100">
-            Layanan Digital Nasabah &amp; Verifikasi Internal Perkreditan • Kab. Buol
+            Layanan Digital Nasabah &amp; Verifikasi Internal Perkreditan &bull; Kab. Buol
           </p>
         </div>
       </div>
@@ -37,15 +37,19 @@
       <nav class="flex flex-wrap items-center gap-2">
         <button type="button" id="btnNavPemohon" onclick="switchView('pemohon')"
           class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 shadow transition">
-          📝 Form Pemohon
+          &#128221; Form Pemohon
         </button>
         <button type="button" id="btnNavCekBerkas" onclick="switchView('cekBerkas')"
           class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
-          🔎 Cek &amp; Cetak Berkas
+          &#128270; Cek &amp; Cetak Berkas
+        </button>
+        <button type="button" id="btnNavDownload" onclick="switchView('downloadFormulir')"
+          class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+          &#128229; Download Formulir
         </button>
         <button type="button" id="btnNavPetugas" onclick="handlePetugasNavClick()"
           class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition flex items-center gap-1.5">
-          🔐 Login Petugas
+          &#128272; Login Petugas
           <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
         </button>
       </nav>
@@ -63,9 +67,15 @@
             <h2 class="text-base font-bold text-[#063d73]">Formulir Pengajuan Kredit Baru / Top-Up / Take Over</h2>
             <p class="text-xs text-slate-500">Lengkapi data pemohon, pekerjaan, kredit, agunan, rekomendasi, SLIK, dan berkas syarat.</p>
           </div>
-          <span class="text-xs font-bold text-[#063d73] bg-amber-100 border border-amber-300 px-3 py-1 rounded-lg">
-            5 Tahap Pengisian
-          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="isiSimulasiPengajuan()"
+              class="text-xs font-bold text-[#063d73] bg-white hover:bg-amber-100 border border-sky-300 px-3 py-1 rounded-lg shadow-sm transition">
+              &#129514; Isi Simulasi
+            </button>
+            <span class="text-xs font-bold text-[#063d73] bg-amber-100 border border-amber-300 px-3 py-1 rounded-lg">
+              5 Tahap Pengisian
+            </span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-semibold">
@@ -269,7 +279,7 @@
 
           <div class="flex justify-end pt-4">
             <button type="button" onclick="goStep(2)" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow">
-              Selanjutnya: Pekerjaan &amp; Kredit →
+              Selanjutnya: Pekerjaan &amp; Kredit &rarr;
             </button>
           </div>
         </div>
@@ -399,10 +409,10 @@
 
           <div class="flex justify-between pt-4">
             <button type="button" onclick="goStep(1)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
-              ← Kembali
+              &larr; Kembali
             </button>
             <button type="button" onclick="goStep(3)" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow">
-              Selanjutnya: Rekomendasi &amp; SLIK →
+              Selanjutnya: Rekomendasi &amp; SLIK &rarr;
             </button>
           </div>
         </div>
@@ -452,10 +462,10 @@
 
           <div class="flex justify-between pt-4">
             <button type="button" onclick="goStep(2)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
-              ← Kembali
+              &larr; Kembali
             </button>
             <button type="button" onclick="goStep(4)" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow">
-              Selanjutnya: Upload Berkas Syarat →
+              Selanjutnya: Upload Berkas Syarat &rarr;
             </button>
           </div>
         </div>
@@ -476,10 +486,10 @@
 
           <div class="flex justify-between pt-4">
             <button type="button" onclick="goStep(3)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
-              ← Kembali
+              &larr; Kembali
             </button>
             <button type="button" onclick="goStep(5)" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow">
-              Selanjutnya: Pernyataan &amp; Kirim →
+              Selanjutnya: Pernyataan &amp; Kirim &rarr;
             </button>
           </div>
         </div>
@@ -509,10 +519,10 @@
 
           <div class="flex justify-between pt-2">
             <button type="button" onclick="goStep(4)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm">
-              ← Kembali
+              &larr; Kembali
             </button>
             <button type="submit" id="btnSubmitForm" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-8 py-3 rounded-xl text-sm shadow-lg border border-amber-500">
-              ✅ Kirim Permohonan Kredit Sekarang
+              &#9989; Kirim Permohonan Kredit Sekarang
             </button>
           </div>
         </div>
@@ -524,7 +534,7 @@
     <section id="viewCekBerkas" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
         <div class="flex items-center gap-3 border-b border-sky-100 pb-4 mb-5">
-          <div class="w-10 h-10 rounded-xl bg-sky-100 text-[#0a5296] flex items-center justify-center font-bold text-lg">🔎</div>
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-[#0a5296] flex items-center justify-center font-bold text-lg">&#128270;</div>
           <div>
             <h2 class="text-base font-bold text-[#063d73]">Cek Status Pengajuan &amp; Cetak 8 Halaman Dokumen Resmi</h2>
             <p class="text-xs text-slate-500">Masukkan <strong>Nomor Registrasi (REG-BUOL-xxxxxx)</strong> atau <strong>NIK (16 digit)</strong> untuk melihat status verifikasi dan mencetak berkas permohonan.</p>
@@ -532,14 +542,34 @@
         </div>
 
         <form onsubmit="cariBerkasPemohon(event)" class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="inputCekPemohon" required placeholder="Contoh: REG-BUOL-261201 atau 720506..."
+          <input type="text" id="inputCekPemohon" required placeholder="Contoh: REG-BUOL-260101 atau 720506..."
             class="flex-1 border-2 border-sky-200 focus:border-[#0a5296] rounded-xl px-4 py-2.5 text-sm outline-none" />
           <button type="submit" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">
-            🔍 Cek Status Berkas
+            &#128269; Cek Status Berkas
           </button>
         </form>
 
         <div id="hasilCekPemohon" class="mt-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2B: DOWNLOAD FORMULIR PEMOHON ==================== -->
+    <section id="viewDownloadFormulir" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-100 pb-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-[#0a5296] flex items-center justify-center font-bold text-lg">&#128229;</div>
+            <div>
+              <h2 class="text-base font-bold text-[#063d73]">Download Blanko &amp; Formulir Resmi Kredit</h2>
+              <p class="text-xs text-slate-500">Unduh format formulir / blanko pendukung terbaru yang telah disediakan oleh Petugas Bank Sulteng Cabang Buol.</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-[#063d73] bg-sky-50 border border-sky-200 px-3 py-1 rounded-lg">
+            PT. Bank Sulteng Cabang Buol
+          </span>
+        </div>
+
+        <div id="daftarDownloadFormulir" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
       </div>
     </section>
 
@@ -555,14 +585,17 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openFormTemplateModal()" class="bg-sky-400 hover:bg-sky-300 text-slate-950 px-3.5 py-2 rounded-lg text-xs font-extrabold shadow">
+            &#128229; Kelola Formulir Unduhan
+          </button>
           <button type="button" onclick="openUserMgmtModal()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 px-3.5 py-2 rounded-lg text-xs font-extrabold shadow">
-            👥 Kelola User Petugas
+            &#128101; Kelola User Petugas
           </button>
           <button type="button" onclick="openConfigModal()" class="bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-lg text-xs font-semibold">
-            ⚙️ Konfigurasi Backend
+            &#9881;&#65039; Konfigurasi Backend
           </button>
           <button type="button" onclick="logoutPetugas()" class="bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold">
-            🚪 Keluar
+            &#128682; Keluar
           </button>
         </div>
       </div>
@@ -570,7 +603,7 @@
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="loadApplications()" class="bg-sky-50 hover:bg-sky-100 text-[#0a5296] border border-sky-200 px-3 py-2 rounded-lg text-xs font-bold">
-            🔄 Refresh Data
+            &#128260; Refresh Data
           </button>
           <input type="text" id="searchInput" onkeyup="renderPetugasTable()" placeholder="Cari Nama / NIK / No. Reg..." class="border rounded-lg px-3 py-2 text-slate-900 text-xs w-56" />
           <select id="filterStatus" onchange="renderPetugasTable()" class="border rounded-lg px-3 py-2 text-slate-900 text-xs bg-white">
@@ -613,7 +646,7 @@
           <h3 class="font-bold text-base">Login Petugas Bank Sulteng Cabang Buol</h3>
           <p class="text-xs text-sky-100">Akses khusus verifikator &amp; analis kredit</p>
         </div>
-        <button type="button" onclick="closeLoginModal()" class="text-white/80 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" onclick="closeLoginModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <form onsubmit="submitPetugasLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
@@ -644,7 +677,7 @@
           <h3 class="font-bold text-base">Manajemen User Petugas</h3>
           <p class="text-xs text-sky-100">Tambah atau hapus akun petugas internal Cabang Buol</p>
         </div>
-        <button type="button" onclick="closeUserMgmtModal()" class="text-white/80 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" onclick="closeUserMgmtModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="p-6 overflow-y-auto space-y-5 text-xs">
         <form onsubmit="addStaffUser(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-sky-50 p-4 rounded-xl border border-sky-100">
@@ -674,6 +707,56 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL KELOLA FORMULIR UNDUHAN (PETUGAS) ==================== -->
+  <div id="modalFormTemplate" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white max-w-2xl w-full rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bs-header-bg text-white px-6 py-4 flex justify-between items-center border-b-4 border-amber-400">
+        <div>
+          <h3 class="font-bold text-base">Upload &amp; Kelola Formulir untuk Diunduh Pemohon</h3>
+          <p class="text-xs text-sky-100">Unggah file formulir (PDF, DOC, DOCX, JPG, PNG) agar muncul di menu Download Formulir</p>
+        </div>
+        <button type="button" onclick="closeFormTemplateModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-xs">
+        <form onsubmit="uploadFormTemplate(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-sky-50 p-4 rounded-xl border border-sky-100">
+          <div>
+            <label class="block font-bold mb-1">Judul Formulir <span class="text-amber-600">*</span></label>
+            <input type="text" id="tplJudul" required placeholder="Contoh: Blanko Surat Kuasa Potong Gaji" class="w-full border rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">File Formulir (Maks. 5 MB) <span class="text-amber-600">*</span></label>
+            <input type="file" id="tplFile" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+              class="w-full border rounded-lg px-2.5 py-1.5 bg-white text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-sky-100 file:text-[#063d73] file:font-semibold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1">Keterangan Singkat</label>
+            <input type="text" id="tplKet" placeholder="Contoh: Cetak rangkap 2 dan lampirkan tanda tangan bendahara" class="w-full border rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" id="btnUploadTpl" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold rounded-lg px-5 py-2 shadow">
+              &#11014;&#65039; Unggah Formulir
+            </button>
+          </div>
+        </form>
+
+        <div class="border rounded-xl overflow-hidden">
+          <table class="w-full text-left">
+            <thead class="bg-sky-50 border-b text-[#063d73]">
+              <tr>
+                <th class="p-3">Nama Formulir</th>
+                <th class="p-3">Nama File</th>
+                <th class="p-3">Diupload</th>
+                <th class="p-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFormTemplates" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL KONFIGURASI SUPABASE & GOOGLE APPS SCRIPT ==================== -->
   <div id="modalConfig" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white max-w-lg w-full rounded-2xl shadow-2xl overflow-hidden">
@@ -682,7 +765,7 @@
           <h3 class="font-bold text-base">Konfigurasi Supabase &amp; Google Apps Script</h3>
           <p class="text-xs text-sky-100">Atur koneksi database/storage &amp; sinkronisasi Google Sheets (Kode.gs)</p>
         </div>
-        <button type="button" onclick="closeConfigModal()" class="text-white/80 hover:text-white text-xl font-bold">✕</button>
+        <button type="button" onclick="closeConfigModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="p-6 space-y-3.5 text-xs">
         <div>
@@ -703,7 +786,7 @@
         </div>
         <div class="flex flex-wrap justify-between gap-2 pt-3">
           <button type="button" onclick="resetSupabaseConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-xl">
-            💾 Mode Lokal Saja
+            &#128190; Mode Lokal Saja
           </button>
           <div class="flex gap-2">
             <button type="button" onclick="closeConfigModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl">
@@ -728,9 +811,9 @@
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="cetakFormulirResmi()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-xs">
-            🖨️ Cetak 8 Halaman
+            &#128424;&#65039; Cetak 8 Halaman
           </button>
-          <button type="button" onclick="closeModal()" class="text-white/80 hover:text-white text-xl font-bold px-2">✕</button>
+          <button type="button" onclick="closeModal()" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div id="modalBodyContent" class="p-6 overflow-y-auto space-y-5"></div>
@@ -743,11 +826,12 @@
   <!-- FOOTER -->
   <footer class="bg-[#063d73] text-sky-100 text-xs py-4 px-4 border-t-4 border-amber-400 no-print">
     <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
-      <span>© 2026 E-Form Pengajuan Kredit • PT. Bank Sulteng Cabang Buol</span>
+      <span>&copy; 2026 E-Form Pengajuan Kredit &bull; PT. Bank Sulteng Cabang Buol</span>
       <span>Mendukung Cetak 8 Halaman Dokumen Resmi &amp; Verifikasi Berkas</span>
     </div>
   </footer>
-<script>
+
+  <script>
     const DOKUMEN_SYARAT = [
       { id: 'doc_permohonan', label: '1. Surat Permohonan Kredit & Formulir Aplikasi (Bermaterai 10.000)', wajib: true },
       { id: 'doc_ktp_pemohon', label: '2. Fotocopy KTP Pemohon (Suami / Istri jika sudah menikah)', wajib: true },
@@ -766,6 +850,7 @@
 
     const DEFAULT_SUPABASE_URL = 'https://hefedytazfqhrutzmazr.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_2VtxfezeSsTh1ZLtqnDNqA_k5m19wV0';
+    const TEMPLATE_STORAGE_KEY = 'bs_buol_form_templates';
 
     let selectedFilesMap = {};
     let currentEditingId = null;
@@ -872,6 +957,88 @@
       localStorage.setItem('bs_buol_applications', JSON.stringify(demoData));
     }
 
+    // ==================== SIMULASI PENGISIAN FORM ====================
+    function isiSimulasiPengajuan() {
+      const form = document.getElementById('formKredit');
+      if (!form) return;
+
+      const sample = {
+        jenisDebitur: 'PNS / ASN',
+        jenisPermohonan: 'Permohonan Baru',
+        jenisProduk: 'Kredit Multiguna / Pegawai',
+        namaLengkap: 'Jarmin Uluki',
+        gelarPendidikan: 'S.Sos.',
+        nik: '7205061508880001',
+        npwp: '48.123.456.7-831.000',
+        namaIbuKandung: 'Hasnah',
+        tempatLahir: 'Buol',
+        tanggalLahir: '1988-08-15',
+        jenisKelamin: 'Laki-laki',
+        noHp: '081340001234',
+        pendidikan: 'S1',
+        jumlahTanggungan: '2',
+        alamatSekarang: 'Jl. Syarief Mansur, Kec. Biau',
+        kecamatanDomisili: 'Biau / Leok II',
+        alamatKtp: 'Jl. Syarief Mansur, Kec. Biau',
+        kecamatanKtp: 'Biau',
+        statusRumah: 'Milik Sendiri',
+        lamaMenempati: '8',
+        statusNikah: '1-Kawin',
+        namaPasangan: 'Vita Sriwahyuni Jumadil',
+        nikPasangan: '7205065005900002',
+        ttlPasangan: 'Buol, 10-05-1990',
+        pekerjaanPasangan: 'ASN / Pegawai',
+        instansiPasangan: 'Kabupaten Buol',
+        hpPasangan: '081340005678',
+        namaDarurat: 'Asurah',
+        hubunganDarurat: 'Keluarga / Orang Tua',
+        hpDarurat: '082290001122',
+        alamatDarurat: 'Kabupaten Buol',
+        nip: '198808152014021001',
+        jabatan: 'Analis Administrasi',
+        lamaBekerja: '12',
+        namaInstansi: 'Dinas Kependudukan dan Pencatatan Sipil Kab. Buol',
+        telpKantor: '(0445) 21145',
+        alamatKantor: 'Jl. Batalipu, Kompleks Perkantoran Kab. Buol',
+        penghasilanKotor: '6200000',
+        gajiBersih: '4650000',
+        penghasilanTambahan: '1200000',
+        jumlahKredit: '100000000',
+        jangkaWaktu: '60',
+        sifatKredit: 'Angsuran Berjangka',
+        caraBayar: 'Potong Gaji / Bendahara',
+        noRekening: '0020101009876',
+        tujuanKredit: 'Renovasi rumah & kebutuhan keluarga',
+        kreditSebelumnya: '0',
+        noPkLama: '-',
+        tglRealisasiLama: '',
+        jenisJaminan: 'SK Pegawai (SK 80%, 100%, SK Terakhir)',
+        nomorAgunan: 'SK-821.2/145/BKPSDM',
+        atasNamaAgunan: 'Jarmin Uluki',
+        detailAgunan: 'SK Pengangkatan & SK Terakhir terverifikasi',
+        namaPimpinan: 'Kepala Dinas Terkait',
+        nipPimpinan: '197204101996031002',
+        jabatanPimpinan: 'Kepala Dinas',
+        instansiPimpinan: 'Kabupaten Buol',
+        peruntukanSlik: '01 Penilaian calon debitur'
+      };
+
+      Object.entries(sample).forEach(([key, val]) => {
+        const el = form.elements.namedItem(key);
+        if (el) el.value = val;
+      });
+
+      const slikChecks = form.querySelectorAll('input[name="slikJenis"]');
+      slikChecks.forEach(cb => { cb.checked = true; });
+
+      togglePasangan();
+      const chkSetuju = document.getElementById('chkSetuju');
+      if (chkSetuju) chkSetuju.checked = true;
+
+      goStep(5);
+      alert('Data simulasi pengajuan telah diisi otomatis. Silakan klik "Kirim Permohonan Kredit Sekarang" untuk menguji.');
+    }
+
     // ==================== MANAJEMEN USER PETUGAS ====================
     function getStaffUsers() {
       const saved = JSON.parse(localStorage.getItem('bs_buol_staff_users') || 'null');
@@ -912,7 +1079,7 @@
       const found = users.find(u => u.username.toLowerCase() === uname && u.pin === pin);
 
       if (!found) {
-        alert('❌ Username atau PIN Petugas salah!');
+        alert('Username atau PIN Petugas salah.');
         return;
       }
 
@@ -934,10 +1101,10 @@
       const navBtn = document.getElementById('btnNavPetugas');
       const tag = document.getElementById('activePetugasTag');
       if (loggedInStaff) {
-        navBtn.innerHTML = `🛡️ Dashboard Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
+        navBtn.innerHTML = `Dashboard Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
         if (tag) tag.textContent = `Petugas Aktif: ${loggedInStaff.name} (${loggedInStaff.username})`;
       } else {
-        navBtn.innerHTML = `🔐 Login Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
+        navBtn.innerHTML = `Login Petugas <span id="badgePending" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>`;
       }
       updateBadge();
     }
@@ -993,7 +1160,7 @@
       saveStaffUsers(users);
       e.target.reset();
       renderStaffUsersTable();
-      alert(`✅ User petugas "${name}" berhasil ditambahkan!`);
+      alert(`User petugas "${name}" berhasil ditambahkan.`);
     }
 
     function deleteStaffUser(id) {
@@ -1001,6 +1168,185 @@
       const users = getStaffUsers().filter(u => u.id !== id);
       saveStaffUsers(users);
       renderStaffUsersTable();
+    }
+
+    // ==================== TEMPLATE FORMULIR UNDUHAN (PETUGAS -> PEMOHON) ====================
+    function getFormTemplates() {
+      const list = JSON.parse(localStorage.getItem(TEMPLATE_STORAGE_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    }
+
+    function saveFormTemplates(list) {
+      localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(list));
+      renderDownloadFormulirList();
+      renderFormTemplatesTable();
+      syncToGas('syncTemplates', { templates: list });
+    }
+
+    function openFormTemplateModal() {
+      if (!loggedInStaff) {
+        alert('Silakan login sebagai petugas terlebih dahulu.');
+        return;
+      }
+      renderFormTemplatesTable();
+      document.getElementById('modalFormTemplate').classList.remove('hidden');
+    }
+
+    function closeFormTemplateModal() {
+      document.getElementById('modalFormTemplate').classList.add('hidden');
+    }
+
+    async function uploadFormTemplate(e) {
+      e.preventDefault();
+      if (!loggedInStaff) return;
+
+      const judul = document.getElementById('tplJudul').value.trim();
+      const keterangan = document.getElementById('tplKet').value.trim();
+      const fileInput = document.getElementById('tplFile');
+      const file = fileInput.files[0];
+      const btn = document.getElementById('btnUploadTpl');
+
+      if (!file) {
+        alert('Pilih file formulir terlebih dahulu.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Ukuran file maksimal 5 MB.');
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Mengunggah...';
+
+        const cfg = getConfig();
+        let fileUrl = '';
+        let storagePath = '';
+
+        if (supabaseClient) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          storagePath = `templates/${Date.now()}_${safeName}`;
+          const { error: upErr } = await supabaseClient.storage
+            .from(cfg.bucket)
+            .upload(storagePath, file, { upsert: true });
+
+          if (upErr) {
+            throw new Error('Gagal upload ke Storage Supabase: ' + upErr.message);
+          }
+
+          const { data: pubData } = supabaseClient.storage
+            .from(cfg.bucket)
+            .getPublicUrl(storagePath);
+          fileUrl = pubData.publicUrl;
+        } else {
+          fileUrl = await fileToDataUrl(file);
+        }
+
+        const newTpl = {
+          id: 'TPL-' + Date.now(),
+          judul,
+          keterangan: keterangan || 'Dokumen pendukung permohonan kredit Bank Sulteng Cabang Buol',
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSizeKb: Math.max(1, Math.round(file.size / 1024)),
+          url: fileUrl,
+          storagePath,
+          uploadedBy: loggedInStaff.name || loggedInStaff.username,
+          uploadedAt: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+        };
+
+        const current = getFormTemplates();
+        current.unshift(newTpl);
+        saveFormTemplates(current);
+
+        e.target.reset();
+        alert(`Formulir "${judul}" berhasil diunggah dan tersedia di menu Download Formulir.`);
+      } catch (err) {
+        console.error(err);
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Unggah Formulir';
+      }
+    }
+
+    async function deleteFormTemplate(tplId) {
+      if (!confirm('Hapus formulir unduhan ini?')) return;
+      const current = getFormTemplates();
+      const target = current.find(t => t.id === tplId);
+
+      if (supabaseClient && target && target.storagePath) {
+        const cfg = getConfig();
+        await supabaseClient.storage.from(cfg.bucket).remove([target.storagePath]);
+      }
+
+      const next = current.filter(t => t.id !== tplId);
+      saveFormTemplates(next);
+    }
+
+    function renderFormTemplatesTable() {
+      const tbody = document.getElementById('tbodyFormTemplates');
+      if (!tbody) return;
+      const list = getFormTemplates();
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-5 text-center text-slate-400">Belum ada formulir yang diunggah petugas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(tpl => `
+        <tr>
+          <td class="p-3">
+            <div class="font-bold text-slate-800">${escHtml(tpl.judul)}</div>
+            <div class="text-[11px] text-slate-500">${escHtml(tpl.keterangan)}</div>
+          </td>
+          <td class="p-3 font-mono text-[11px] text-[#0a5296]">${escHtml(tpl.fileName)} (${escHtml(tpl.fileSizeKb)} KB)</td>
+          <td class="p-3 text-[11px] text-slate-500">${escHtml(tpl.uploadedAt || '-')}</td>
+          <td class="p-3 text-center whitespace-nowrap">
+            <a href="${escHtml(tpl.url)}" download="${escHtml(tpl.fileName)}" target="_blank" rel="noopener"
+              class="text-[#0a5296] hover:underline font-bold mr-2">Unduh</a>
+            <button type="button" onclick="deleteFormTemplate('${escHtml(tpl.id)}')" class="text-red-600 hover:underline font-bold">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDownloadFormulirList() {
+      const container = document.getElementById('daftarDownloadFormulir');
+      if (!container) return;
+      const list = getFormTemplates();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 p-6 rounded-xl bg-sky-50/60 border border-sky-100 text-center text-slate-500">
+            Belum ada berkas formulir unduhan yang tersedia saat ini. Silakan hubungi petugas atau cek kembali nanti.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(tpl => `
+        <div class="border border-sky-100 rounded-2xl p-4 bg-sky-50/40 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-sm text-[#063d73]">${escHtml(tpl.judul)}</h3>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded shrink-0">
+                ${escHtml(tpl.fileSizeKb)} KB
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">${escHtml(tpl.keterangan)}</p>
+            <div class="text-[11px] text-slate-400 mt-2">File: <span class="font-mono">${escHtml(tpl.fileName)}</span> &bull; Update: ${escHtml(tpl.uploadedAt || '-')}</div>
+          </div>
+          <div class="flex justify-end pt-2 border-t border-sky-100">
+            <a href="${escHtml(tpl.url)}" download="${escHtml(tpl.fileName)}" target="_blank" rel="noopener"
+              class="bg-[#0a5296] hover:bg-[#063d73] text-white font-bold px-4 py-2 rounded-xl text-xs shadow">
+              Download Formulir
+            </a>
+          </div>
+        </div>
+      `).join('');
     }
 
     // ==================== KONFIGURASI SUPABASE & GOOGLE APPS SCRIPT ====================
@@ -1029,7 +1375,7 @@
         try {
           supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
           const gasNote = cfg.gasUrl ? ' + Sheets' : '';
-          badge.textContent = `☁️ Supabase Aktif${gasNote}`;
+          badge.textContent = `Supabase Aktif${gasNote}`;
           badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-300/40 text-emerald-100';
           return true;
         } catch (err) {
@@ -1037,7 +1383,7 @@
         }
       }
       supabaseClient = null;
-      badge.textContent = cfg.gasUrl ? '📊 Google Sheets + Lokal' : '💾 Mode Lokal (Browser)';
+      badge.textContent = cfg.gasUrl ? 'Google Sheets + Lokal' : 'Mode Lokal (Browser)';
       badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-black/25 text-amber-200';
       return false;
     }
@@ -1086,7 +1432,7 @@
       initSupabase();
       closeConfigModal();
       await loadApplications();
-      alert('✅ Konfigurasi berhasil disimpan!');
+      alert('Konfigurasi berhasil disimpan.');
     }
 
     async function resetSupabaseConfig() {
@@ -1099,12 +1445,13 @@
       initSupabase();
       closeConfigModal();
       await loadApplications();
-      alert('💾 Beralih ke Mode Lokal (LocalStorage).');
+      alert('Beralih ke Mode Lokal (LocalStorage).');
     }
 
     // ==================== INIT & NAVIGASI ====================
     document.addEventListener('DOMContentLoaded', async () => {
       renderUploadChecklist();
+      renderDownloadFormulirList();
       seedLocalDemoIfEmpty();
       getStaffUsers();
       const savedSession = JSON.parse(sessionStorage.getItem('bs_buol_logged_staff') || 'null');
@@ -1117,7 +1464,7 @@
     });
 
     function switchView(view) {
-      const views = ['viewPemohon', 'viewCekBerkas', 'viewPetugas'];
+      const views = ['viewPemohon', 'viewCekBerkas', 'viewDownloadFormulir', 'viewPetugas'];
       views.forEach(v => document.getElementById(v).classList.add('hidden'));
 
       const activeClass = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 shadow transition';
@@ -1125,6 +1472,7 @@
 
       document.getElementById('btnNavPemohon').className = inactiveClass;
       document.getElementById('btnNavCekBerkas').className = inactiveClass;
+      document.getElementById('btnNavDownload').className = inactiveClass;
       document.getElementById('btnNavPetugas').className = inactiveClass + ' flex items-center gap-1.5';
 
       if (view === 'pemohon') {
@@ -1133,6 +1481,10 @@
       } else if (view === 'cekBerkas') {
         document.getElementById('viewCekBerkas').classList.remove('hidden');
         document.getElementById('btnNavCekBerkas').className = activeClass;
+      } else if (view === 'downloadFormulir') {
+        document.getElementById('viewDownloadFormulir').classList.remove('hidden');
+        document.getElementById('btnNavDownload').className = activeClass;
+        renderDownloadFormulirList();
       } else if (view === 'petugas') {
         if (!loggedInStaff) {
           handlePetugasNavClick();
@@ -1149,7 +1501,7 @@
       if (e && e.preventDefault) e.preventDefault();
       const q = document.getElementById('inputCekPemohon').value.trim().toLowerCase();
       const box = document.getElementById('hasilCekPemohon');
-      box.innerHTML = '<div class="text-xs text-slate-500">⏳ Mencari data permohonan...</div>';
+      box.innerHTML = '<div class="text-xs text-slate-500">Mencari data permohonan...</div>';
 
       await loadApplications();
       const matches = applicationsCache.filter(a => {
@@ -1160,7 +1512,7 @@
       if (matches.length === 0) {
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
-            ❌ Data permohonan dengan Nomor Registrasi / NIK tersebut tidak ditemukan. Pastikan penulisan sudah benar.
+            Data permohonan dengan Nomor Registrasi / NIK tersebut tidak ditemukan. Pastikan penulisan sudah benar.
           </div>`;
         return;
       }
@@ -1177,7 +1529,7 @@
           <div class="border-2 border-sky-100 rounded-2xl p-5 bg-sky-50/40 mb-4 space-y-4">
             <div class="flex flex-wrap justify-between items-start gap-3 border-b border-sky-100 pb-3">
               <div>
-                <div class="text-xs text-slate-500">Nomor Registrasi: <strong class="text-[#063d73]">${escHtml(app.id)}</strong> • Tgl: ${escHtml(app.tanggalPengajuan || '-')}</div>
+                <div class="text-xs text-slate-500">Nomor Registrasi: <strong class="text-[#063d73]">${escHtml(app.id)}</strong> &bull; Tgl: ${escHtml(app.tanggalPengajuan || '-')}</div>
                 <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${escHtml(d.namaLengkap || '-')} ${d.gelarPendidikan ? ', ' + escHtml(d.gelarPendidikan) : ''}</h3>
                 <div class="text-xs text-slate-600">Instansi: ${escHtml(d.namaInstansi || '-')} | Plafon: <strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bln)</div>
               </div>
@@ -1185,7 +1537,7 @@
                 <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${statusStyle}">${escHtml(app.statusVerifikasi)}</span>
                 <button type="button" onclick="cetakFormulirResmi('${escHtml(app.id)}')"
                   class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow border border-amber-500">
-                  🖨️ Cetak 8 Halaman Resmi
+                  Cetak 8 Halaman Resmi
                 </button>
               </div>
             </div>
@@ -1242,7 +1594,7 @@
         type: file.type,
         verified: false
       };
-      statusEl.innerHTML = `📎 File siap diunggah: <strong>${escHtml(file.name)}</strong> (${(file.size / 1024).toFixed(0)} KB)`;
+      statusEl.innerHTML = `File siap diunggah: <strong>${escHtml(file.name)}</strong> (${(file.size / 1024).toFixed(0)} KB)`;
       statusEl.className = 'text-[11px] text-emerald-700 mt-0.5';
     }
 
@@ -1286,7 +1638,7 @@
         const [docId, item] = entries[i];
         const progressBox = document.getElementById('uploadProgressBox');
         progressBox.classList.remove('hidden');
-        progressBox.textContent = `⏳ Mengunggah berkas (${i + 1}/${entries.length}): ${item.name}...`;
+        progressBox.textContent = `Mengunggah berkas (${i + 1}/${entries.length}): ${item.name}...`;
 
         if (supabaseClient) {
           const safeName = item.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -1332,7 +1684,7 @@
 
       try {
         btnSubmit.disabled = true;
-        btnSubmit.textContent = '⏳ Memproses & Mengunggah...';
+        btnSubmit.textContent = 'Memproses & Mengunggah...';
 
         const formData = new FormData(e.target);
         const dataObj = Object.fromEntries(formData.entries());
@@ -1392,7 +1744,10 @@
         await syncToGas('upsertApplication', { record: newRecord });
 
         progressBox.classList.add('hidden');
-        alert(`✅ Permohonan Berhasil Dikirim!\n\nNomor Registrasi: ${regNo}\nGunakan Nomor Registrasi atau NIK Anda pada menu "Cek & Cetak Berkas" untuk memantau status & mencetak 8 halaman dokumen resmi.`);
+        alert(`Permohonan Berhasil Dikirim.
+
+Nomor Registrasi: ${regNo}
+Gunakan Nomor Registrasi atau NIK Anda pada menu "Cek & Cetak Berkas" untuk memantau status & mencetak 8 halaman dokumen resmi.`);
 
         e.target.reset();
         selectedFilesMap = {};
@@ -1405,10 +1760,10 @@
         await cariBerkasPemohon(new Event('submit'));
       } catch (err) {
         console.error(err);
-        alert('❌ Terjadi kesalahan: ' + err.message);
+        alert('Terjadi kesalahan: ' + err.message);
       } finally {
         btnSubmit.disabled = false;
-        btnSubmit.textContent = '✅ Kirim Permohonan Kredit Sekarang';
+        btnSubmit.textContent = 'Kirim Permohonan Kredit Sekarang';
       }
     }
 
@@ -1487,7 +1842,7 @@
             </td>
             <td class="p-3.5">
               <div class="font-semibold">${escHtml(d.namaInstansi || '-')}</div>
-              <div class="text-[11px] text-slate-500">${escHtml(d.jenisDebitur || '-')} • ${escHtml(d.jenisPermohonan || '-')}</div>
+              <div class="text-[11px] text-slate-500">${escHtml(d.jenisDebitur || '-')} &bull; ${escHtml(d.jenisPermohonan || '-')}</div>
             </td>
             <td class="p-3.5">
               <div class="font-bold text-slate-800">${fmtRp(d.jumlahKredit)}</div>
@@ -1502,13 +1857,13 @@
             <td class="p-3.5 text-center">
               <div class="flex flex-wrap justify-center gap-1.5">
                 <button type="button" onclick="openVerifikasiModal('${escHtml(app.id)}')" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-semibold px-2.5 py-1.5 rounded-lg">
-                  🔍 Periksa
+                  Periksa
                 </button>
                 <button type="button" onclick="cetakFormulirResmi('${escHtml(app.id)}')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-2.5 py-1.5 rounded-lg" title="Cetak 8 Halaman">
-                  🖨️
+                  Cetak
                 </button>
                 <button type="button" onclick="hapusPermohonan('${escHtml(app.id)}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2.5 py-1.5 rounded-lg" title="Hapus Permohonan Batal">
-                  🗑️
+                  Hapus
                 </button>
               </div>
             </td>
@@ -1522,7 +1877,9 @@
       if (!app) return;
       const nama = (app.data && app.data.namaLengkap) || appId;
 
-      if (!confirm(`⚠️ Hapus permohonan kredit atas nama "${nama}" (${appId})?\n\nData dan berkas pengajuan yang batal akan dihapus permanen.`)) {
+      if (!confirm(`Hapus permohonan kredit atas nama "${nama}" (${appId})?
+
+Data dan berkas pengajuan yang batal akan dihapus permanen.`)) {
         return;
       }
 
@@ -1542,7 +1899,7 @@
           .eq('id', appId);
 
         if (error) {
-          alert('❌ Gagal menghapus di Supabase: ' + error.message);
+          alert('Gagal menghapus di Supabase: ' + error.message);
           return;
         }
       } else {
@@ -1554,7 +1911,7 @@
       await syncToGas('deleteApplication', { id: appId });
       closeModal();
       await loadApplications();
-      alert(`🗑️ Permohonan ${appId} berhasil dihapus.`);
+      alert(`Permohonan ${appId} berhasil dihapus.`);
     }
 
     // ==================== MODAL VERIFIKASI ====================
@@ -1691,7 +2048,7 @@
 
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="simpanValidasiPetugas()" class="bg-[#0a5296] hover:bg-[#063d73] text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow">
-              💾 Simpan Hasil Verifikasi &amp; Validasi
+              Simpan Hasil Verifikasi &amp; Validasi
             </button>
           </div>
         </div>
@@ -1745,7 +2102,7 @@
           .eq('id', currentEditingId);
 
         if (error) {
-          alert('❌ Gagal update ke Supabase: ' + error.message);
+          alert('Gagal update ke Supabase: ' + error.message);
           return;
         }
       } else {
@@ -1763,7 +2120,7 @@
       updateBadge();
       renderPetugasTable();
       closeModal();
-      alert('✅ Hasil verifikasi & validasi tersimpan!');
+      alert('Hasil verifikasi & validasi tersimpan.');
     }
 
     function closeModal() {
@@ -1771,14 +2128,14 @@
     }
 
     // ==================== CETAK 8 HALAMAN DOKUMEN RESMI ====================
-   function buildDocHeader(regNo, pageNum, subtitle) {
+    function buildDocHeader(regNo, pageNum, subtitle) {
       return `
         <div class="doc-header">
           <div class="doc-header-left">
             <img src="./bpd.png" alt="Logo Bank Sulteng" class="doc-logo-img" />
             <div>
               <div style="font-weight:800; font-size:11pt; color:#063d73;">PT. BANK PEMBANGUNAN DAERAH SULAWESI TENGAH</div>
-              <div style="font-size:9pt; font-weight:700; color:#334155;">CABANG BUOL • ${escHtml(subtitle)}</div>
+              <div style="font-size:9pt; font-weight:700; color:#334155;">CABANG BUOL &bull; ${escHtml(subtitle)}</div>
             </div>
           </div>
           <div style="text-align:right; font-size:8.5pt; color:#475569;">
@@ -1788,6 +2145,7 @@
         </div>
       `;
     }
+
     function cetakFormulirResmi(targetId) {
       const idToPrint = targetId || currentEditingId;
       const app = applicationsCache.find(a => a.id === idToPrint);
@@ -1807,14 +2165,13 @@
           <tr>
             <td style="text-align:center;">${idx + 1}</td>
             <td>${escHtml(doc.label)}</td>
-            <td style="text-align:center;">${ada ? '☑ ADA' : '☐ TIDAK'}</td>
-            <td style="text-align:center;">${ada && ada.verified ? '☑ VALID' : '☐ BELUM'}</td>
+            <td style="text-align:center;">${ada ? 'ADA' : 'TIDAK'}</td>
+            <td style="text-align:center;">${ada && ada.verified ? 'VALID' : 'BELUM'}</td>
             <td>${escHtml(ada ? ada.name : '-')}</td>
           </tr>
         `;
       }).join('');
 
-      // HALAMAN 1: CHECKLIST KELENGKAPAN BERKAS
       const page1 = `
         <div class="doc-page">
           ${buildDocHeader(app.id, 1, 'CHECKLIST KELENGKAPAN BERKAS PENGAJUAN KREDIT')}
@@ -1854,7 +2211,7 @@
           </table>
 
           <div style="font-size:8pt; color:#334155; margin-bottom:6px;">
-            <strong>Catatan Pemeriksa:</strong> ${escHtml(app.catatanPetugas || 'Map Snelhekter Plastik Kuning • Kelengkapan berkas disesuaikan dengan ketentuan kredit Bank Sulteng Cabang Buol.')}
+            <strong>Catatan Pemeriksa:</strong> ${escHtml(app.catatanPetugas || 'Map Snelhekter Plastik Kuning &bull; Kelengkapan berkas disesuaikan dengan ketentuan kredit Bank Sulteng Cabang Buol.')}
           </div>
 
           <div class="doc-sig-grid">
@@ -1872,7 +2229,6 @@
         </div>
       `;
 
-      // HALAMAN 2: FORMULIR PERMOHONAN KREDIT (DATA PRIBADI, KELUARGA & PEKERJAAN)
       const page2 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 2, 'FORMULIR PERMOHONAN KREDIT')}
@@ -1880,13 +2236,13 @@
 
           <div class="doc-section-bar">I. Data Pribadi Pemohon</div>
           <table class="doc-table">
-            <tr><th style="width:30%;">Jenis Debitur / Permohonan</th><td>${escHtml(d.jenisDebitur || '-')} — ${escHtml(d.jenisPermohonan || '-')} (${escHtml(d.jenisProduk || '-')})</td></tr>
+            <tr><th style="width:30%;">Jenis Debitur / Permohonan</th><td>${escHtml(d.jenisDebitur || '-')} &mdash; ${escHtml(d.jenisPermohonan || '-')} (${escHtml(d.jenisProduk || '-')})</td></tr>
             <tr><th>Nama Lengkap &amp; Gelar</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
             <tr><th>NIK KTP / NPWP</th><td>${escHtml(d.nik || '-')} / ${escHtml(d.npwp || '-')}</td></tr>
             <tr><th>Tempat, Tanggal Lahir</th><td>${escHtml(d.tempatLahir || '-')}, ${escHtml(d.tanggalLahir || '-')} (${escHtml(d.jenisKelamin || '-')})</td></tr>
             <tr><th>Nama Gadis Ibu Kandung</th><td><strong>${escHtml(d.namaIbuKandung || '-')}</strong></td></tr>
-            <tr><th>Alamat Sekarang / Domisili</th><td>${escHtml(d.alamatSekarang || '-')} — Kec. ${escHtml(d.kecamatanDomisili || '-')}</td></tr>
-            <tr><th>Alamat Sesuai KTP</th><td>${escHtml(d.alamatKtp || '-')} — Kec. ${escHtml(d.kecamatanKtp || '-')}</td></tr>
+            <tr><th>Alamat Sekarang / Domisili</th><td>${escHtml(d.alamatSekarang || '-')} &mdash; Kec. ${escHtml(d.kecamatanDomisili || '-')}</td></tr>
+            <tr><th>Alamat Sesuai KTP</th><td>${escHtml(d.alamatKtp || '-')} &mdash; Kec. ${escHtml(d.kecamatanKtp || '-')}</td></tr>
             <tr><th>No. HP / Pendidikan / Tanggungan</th><td>${escHtml(d.noHp || '-')} | ${escHtml(d.pendidikan || '-')} | ${escHtml(d.jumlahTanggungan || '0')} Orang</td></tr>
             <tr><th>Status Rumah &amp; Lama Tinggal</th><td>${escHtml(d.statusRumah || '-')} (${escHtml(d.lamaMenempati || '0')} Tahun)</td></tr>
             <tr><th>Status Perkawinan</th><td>${escHtml(d.statusNikah || '-')}</td></tr>
@@ -1896,7 +2252,7 @@
           <table class="doc-table">
             <tr><th style="width:30%;">Nama Lengkap Pasangan</th><td>${escHtml(d.namaPasangan || '-')}</td></tr>
             <tr><th>NIK / TTL Pasangan</th><td>${escHtml(d.nikPasangan || '-')} / ${escHtml(d.ttlPasangan || '-')}</td></tr>
-            <tr><th>Pekerjaan &amp; Instansi Pasangan</th><td>${escHtml(d.pekerjaanPasangan || '-')} — ${escHtml(d.instansiPasangan || '-')}</td></tr>
+            <tr><th>Pekerjaan &amp; Instansi Pasangan</th><td>${escHtml(d.pekerjaanPasangan || '-')} &mdash; ${escHtml(d.instansiPasangan || '-')}</td></tr>
             <tr><th>No. HP Pasangan</th><td>${escHtml(d.hpPasangan || '-')}</td></tr>
           </table>
 
@@ -1910,7 +2266,6 @@
         </div>
       `;
 
-      // HALAMAN 3: SURAT PERNYATAAN & KUASA PEMOHON KREDIT
       const page3 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 3, 'SURAT PERNYATAAN & KUASA PEMOHON KREDIT')}
@@ -1920,7 +2275,7 @@
           <table class="doc-table">
             <tr><th style="width:28%;">Nama Lengkap</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
             <tr><th>NIK / NIP</th><td>${escHtml(d.nik || '-')} / ${escHtml(d.nip || '-')}</td></tr>
-            <tr><th>Jabatan / Instansi</th><td>${escHtml(d.jabatan || '-')} — ${escHtml(d.namaInstansi || '-')}</td></tr>
+            <tr><th>Jabatan / Instansi</th><td>${escHtml(d.jabatan || '-')} &mdash; ${escHtml(d.namaInstansi || '-')}</td></tr>
             <tr><th>Alamat Tempat Tinggal</th><td>${escHtml(d.alamatSekarang || '-')}</td></tr>
             <tr><th>No. HP / Rekening</th><td>${escHtml(d.noHp || '-')} / No. Rek: ${escHtml(d.noRekening || '-')}</td></tr>
           </table>
@@ -1953,7 +2308,6 @@
         </div>
       `;
 
-      // HALAMAN 4: LAMPIRAN RINCIAN KREDIT, AGUNAN & KONTAK DARURAT
       const page4 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 4, 'LAMPIRAN RINCIAN KREDIT, AGUNAN & KONTAK DARURAT')}
@@ -2004,7 +2358,6 @@
         </div>
       `;
 
-      // HALAMAN 5: SURAT REKOMENDASI PIMPINAN / INSTANSI
       const page5 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 5, 'SURAT REKOMENDASI KEPALA DINAS / PIMPINAN INSTANSI')}
@@ -2044,7 +2397,6 @@
         </div>
       `;
 
-      // HALAMAN 6: FORM PERMOHONAN INFORMASI DEBITUR / SLIK-IDI
       const page6 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 6, 'FORMULIR PERMOHONAN INFORMASI DEBITUR (SLIK / IDI)')}
@@ -2083,7 +2435,6 @@
         </div>
       `;
 
-      // HALAMAN 7: FORM PERSETUJUAN & PERMINTAAN SLIK OJK
       const page7 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 7, 'PERSETUJUAN & PERMINTAAN INFORMASI DEBITUR (SLIK OJK)')}
@@ -2121,7 +2472,6 @@
         </div>
       `;
 
-      // HALAMAN 8: LEMBAR VERIFIKASI & PERSETUJUAN INTERNAL BANK
       const page8 = `
         <div class="doc-page page-break">
           ${buildDocHeader(app.id, 8, 'LEMBAR VERIFIKASI & CATATAN INTERNAL BANK SULTENG')}
