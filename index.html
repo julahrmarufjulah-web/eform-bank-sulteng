@@ -612,6 +612,7 @@
             <option value="Perlu Perbaikan">Perlu Perbaikan</option>
             <option value="Tervalidasi / Lolos">Tervalidasi / Lolos</option>
             <option value="Ditolak">Ditolak</option>
+            <option value="Sudah Cair / Selesai">Sudah Cair / Selesai</option>
           </select>
         </div>
         <div class="text-xs text-slate-500">
@@ -1525,6 +1526,7 @@
         if (app.statusVerifikasi === 'Tervalidasi / Lolos') statusStyle = 'bg-emerald-100 text-emerald-900 border-emerald-300';
         if (app.statusVerifikasi === 'Perlu Perbaikan') statusStyle = 'bg-sky-100 text-sky-900 border-sky-300';
         if (app.statusVerifikasi === 'Ditolak') statusStyle = 'bg-red-100 text-red-900 border-red-300';
+        if (app.statusVerifikasi === 'Sudah Cair / Selesai') statusStyle = 'bg-teal-100 text-teal-900 border-teal-300';
 
         return `
           <div class="border-2 border-sky-100 rounded-2xl p-5 bg-sky-50/40 mb-4 space-y-4">
@@ -1836,6 +1838,7 @@ Gunakan Nomor Registrasi atau NIK Anda pada menu "Cek & Cetak Berkas" untuk mema
         if (app.statusVerifikasi === 'Tervalidasi / Lolos') badgeColor = 'bg-emerald-100 text-emerald-800';
         if (app.statusVerifikasi === 'Perlu Perbaikan') badgeColor = 'bg-sky-100 text-sky-800';
         if (app.statusVerifikasi === 'Ditolak') badgeColor = 'bg-red-100 text-red-800';
+        if (app.statusVerifikasi === 'Sudah Cair / Selesai') badgeColor = 'bg-teal-100 text-teal-800';
 
         return `
           <tr class="hover:bg-sky-50/40">
@@ -1880,15 +1883,33 @@ Gunakan Nomor Registrasi atau NIK Anda pada menu "Cek & Cetak Berkas" untuk mema
     }
 
     async function hapusPermohonan(appId) {
-      const app = applicationsCache.find(a => a.id === appId);
-      if (!app) return;
-      const nama = (app.data && app.data.namaLengkap) || appId;
+  const app = applicationsCache.find(a => a.id === appId);
+  if (!app) return;
+  const nama = (app.data && app.data.namaLengkap) || appId;
+  const totalBerkas = Object.keys(app.files || {}).length;
+  const statusKini = app.statusVerifikasi || '-';
 
-      if (!confirm(`Hapus permohonan kredit atas nama "${nama}" (${appId})?
+  const sudahDiunduh = confirm(
+    `KONFIRMASI PENGARSIPAN BERKAS SEBELUM HAPUS\n\n` +
+    `No. Registrasi : ${appId}\n` +
+    `Nama Pemohon   : ${nama}\n` +
+    `Status Saat Ini: ${statusKini}\n` +
+    `Jumlah Berkas  : ${totalBerkas} file\n\n` +
+    `Apakah SELURUH berkas pemohon sudah diunduh dan disimpan rapi di arsip/folder lokal atau perangkat petugas?`
+  );
+  if (!sudahDiunduh) {
+    alert('Penghapusan dibatalkan. Silakan unduh dan simpan seluruh berkas pemohon terlebih dahulu.');
+    return;
+  }
 
-Data dan berkas pengajuan yang batal akan dihapus permanen.`)) {
-        return;
-      }
+  if (!confirm(
+    `Hapus permanen permohonan kredit atas nama "${nama}" (${appId})?\n\n` +
+    `Data dan seluruh file di storage akan dihapus permanen.`
+  )) {
+    return;
+  }
+
+  // ... lanjutkan proses hapus yang sudah ada di bawahnya
 
       if (supabaseClient) {
         const cfg = getConfig();
@@ -2045,6 +2066,7 @@ Data dan berkas pengajuan yang batal akan dihapus permanen.`)) {
                 <option ${app.statusVerifikasi === 'Perlu Perbaikan' ? 'selected' : ''}>Perlu Perbaikan</option>
                 <option ${app.statusVerifikasi === 'Tervalidasi / Lolos' ? 'selected' : ''}>Tervalidasi / Lolos</option>
                 <option ${app.statusVerifikasi === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+                <option ${app.statusVerifikasi === 'Sudah Cair / Selesai' ? 'selected' : ''}>Sudah Cair / Selesai</option>
               </select>
             </div>
             <div>
