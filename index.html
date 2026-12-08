@@ -1824,10 +1824,10 @@
           <div class="doc-title">Lembar Checklist Persyaratan Kredit</div>
           <table class="doc-table">
             <tr>
-              <th style="width:24%;">No. Registrasi / Tgl</th>
-              <td style="width:26%;"><strong>${escHtml(app.id)}</strong> (${escHtml(tglCetak)})</td>
-              <th style="width:24%;">Status Verifikasi</th>
-              <td style="width:26%;"><strong>${escHtml(app.statusVerifikasi)}</strong></td>
+              <th style="width:22%;">No. Registrasi / Tgl</th>
+              <td style="width:28%;"><strong>${escHtml(app.id)}</strong> (${escHtml(tglCetak)})</td>
+              <th style="width:22%;">Status Verifikasi</th>
+              <td style="width:28%;"><strong>${escHtml(app.statusVerifikasi)}</strong></td>
             </tr>
             <tr>
               <th>Nama Pemohon</th>
@@ -1846,17 +1846,17 @@
           <table class="doc-table">
             <thead>
               <tr>
-                <th style="width:6%; text-align:center;">No</th>
-                <th style="width:46%;">Uraian Dokumen Persyaratan</th>
-                <th style="width:14%; text-align:center;">Berkas</th>
-                <th style="width:14%; text-align:center;">Validasi</th>
+                <th style="width:5%; text-align:center;">No</th>
+                <th style="width:49%;">Uraian Dokumen Persyaratan</th>
+                <th style="width:13%; text-align:center;">Berkas</th>
+                <th style="width:13%; text-align:center;">Validasi</th>
                 <th style="width:20%;">Keterangan / File</th>
               </tr>
             </thead>
             <tbody>${checklistRows}</tbody>
           </table>
 
-          <div style="font-size:8.5pt; color:#334155; margin-bottom:10px;">
+          <div style="font-size:8pt; color:#334155; margin-bottom:6px;">
             <strong>Catatan Pemeriksa:</strong> ${escHtml(app.catatanPetugas || 'Map Snelhekter Plastik Kuning • Kelengkapan berkas disesuaikan dengan ketentuan kredit Bank Sulteng Cabang Buol.')}
           </div>
 
@@ -1919,7 +1919,7 @@
           ${buildDocHeader(app.id, 3, 'SURAT PERNYATAAN & KUASA PEMOHON KREDIT')}
           <div class="doc-title">Surat Pernyataan dan Kuasa Pemohon Kredit</div>
 
-          <p style="margin-bottom:8px;">Yang bertanda tangan di bawah ini:</p>
+          <p style="margin-bottom:5px; font-size:8.5pt;">Yang bertanda tangan di bawah ini:</p>
           <table class="doc-table">
             <tr><th style="width:28%;">Nama Lengkap</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
             <tr><th>NIK / NIP</th><td>${escHtml(d.nik || '-')} / ${escHtml(d.nip || '-')}</td></tr>
@@ -1928,16 +1928,16 @@
             <tr><th>No. HP / Rekening</th><td>${escHtml(d.noHp || '-')} / No. Rek: ${escHtml(d.noRekening || '-')}</td></tr>
           </table>
 
-          <p style="margin-bottom:6px;">Dengan ini menyatakan serta memberikan kuasa penuh kepada <strong>PT. Bank Pembangunan Daerah Sulawesi Tengah (Bank Sulteng) Cabang Buol</strong> untuk hal-hal sebagai berikut:</p>
-          <ol style="padding-left:20px; margin-bottom:12px; font-size:9.5pt;">
-            <li style="margin-bottom:5px;">Seluruh data, keterangan, dan dokumen yang saya sampaikan dalam permohonan kredit sebesar <strong>${fmtRp(d.jumlahKredit)}</strong> jangka waktu <strong>${escHtml(d.jangkaWaktu || '-')}</strong> bulan adalah benar, sah, dan dapat dipertanggungjawabkan.</li>
-            <li style="margin-bottom:5px;">Memberikan kuasa kepada Bank Sulteng untuk melakukan pemeriksaan/pengecekan informasi debitur (SLIK OJK / BI / referensi pihak ketiga) serta konfirmasi data ke instansi/bendahara terkait.</li>
-            <li style="margin-bottom:5px;">Apabila permohonan kredit disetujui, saya bersedia tunduk dan terikat pada seluruh ketentuan, syarat-syarat perjanjian kredit, serta peraturan yang berlaku di Bank Sulteng.</li>
-            <li style="margin-bottom:5px;">Bank Sulteng berhak penuh menyetujui, membatasi, atau menolak permohonan kredit tanpa kewajiban memberikan penjelasan atas penolakan tersebut, dan berkas yang diserahkan tidak ditarik kembali.</li>
-            <li style="margin-bottom:5px;">Menyetujui pendaftaran serta penggunaan layanan <strong>Sulteng Mobile</strong> dan memberitahukan secara tertulis apabila terjadi perubahan data diri, kepegawaian, atau penghasilan.</li>
+          <p style="margin-bottom:4px; font-size:8.5pt;">Dengan ini menyatakan serta memberikan kuasa penuh kepada <strong>PT. Bank Pembangunan Daerah Sulawesi Tengah (Bank Sulteng) Cabang Buol</strong> untuk hal-hal sebagai berikut:</p>
+          <ol style="padding-left:18px; margin-bottom:8px; font-size:8.3pt; line-height:1.25;">
+            <li style="margin-bottom:3px;">Seluruh data, keterangan, dan dokumen yang saya sampaikan dalam permohonan kredit sebesar <strong>${fmtRp(d.jumlahKredit)}</strong> jangka waktu <strong>${escHtml(d.jangkaWaktu || '-')}</strong> bulan adalah benar, sah, dan dapat dipertanggungjawabkan.</li>
+            <li style="margin-bottom:3px;">Memberikan kuasa kepada Bank Sulteng untuk melakukan pemeriksaan/pengecekan informasi debitur (SLIK OJK / BI / referensi pihak ketiga) serta konfirmasi data ke instansi/bendahara terkait.</li>
+            <li style="margin-bottom:3px;">Apabila permohonan kredit disetujui, saya bersedia tunduk dan terikat pada seluruh ketentuan, syarat-syarat perjanjian kredit, serta peraturan yang berlaku di Bank Sulteng.</li>
+            <li style="margin-bottom:3px;">Bank Sulteng berhak penuh menyetujui, membatasi, atau menolak permohonan kredit tanpa kewajiban memberikan penjelasan atas penolakan tersebut, dan berkas yang diserahkan tidak ditarik kembali.</li>
+            <li style="margin-bottom:3px;">Menyetujui pendaftaran serta penggunaan layanan <strong>Sulteng Mobile</strong> dan memberitahukan secara tertulis apabila terjadi perubahan data diri, kepegawaian, atau penghasilan.</li>
           </ol>
 
-          <div style="border:1px dashed #475569; padding:6px 10px; font-size:8.5pt; margin-bottom:14px; text-align:center;">
+          <div style="border:1px dashed #475569; padding:4px 8px; font-size:7.8pt; margin-bottom:8px; text-align:center;">
             <strong>MATERAI TEMPEL Rp 10.000,-</strong> (Tanda tangan melintasi materai &amp; tanggal)
           </div>
 
@@ -2013,7 +2013,7 @@
           ${buildDocHeader(app.id, 5, 'SURAT REKOMENDASI KEPALA DINAS / PIMPINAN INSTANSI')}
           <div class="doc-title">Surat Rekomendasi Instansi / Atasan</div>
 
-          <p style="margin-bottom:8px;">Yang bertanda tangan di bawah ini, pejabat pemberi rekomendasi:</p>
+          <p style="margin-bottom:5px; font-size:8.5pt;">Yang bertanda tangan di bawah ini, pejabat pemberi rekomendasi:</p>
           <table class="doc-table">
             <tr><th style="width:28%;">Nama Lengkap</th><td><strong>${escHtml(d.namaPimpinan || '-')}</strong></td></tr>
             <tr><th>NIP</th><td>${escHtml(d.nipPimpinan || '-')}</td></tr>
@@ -2021,7 +2021,7 @@
             <tr><th>Instansi / Unit Kerja</th><td>${escHtml(d.instansiPimpinan || d.namaInstansi || '-')}</td></tr>
           </table>
 
-          <p style="margin-bottom:8px;">Dengan ini memberikan rekomendasi kepada pegawai / staf di lingkungan kerja kami:</p>
+          <p style="margin-bottom:5px; font-size:8.5pt;">Dengan ini memberikan rekomendasi kepada pegawai / staf di lingkungan kerja kami:</p>
           <table class="doc-table">
             <tr><th style="width:28%;">Nama Pegawai</th><td><strong>${escHtml(d.namaLengkap || '-')} ${escHtml(d.gelarPendidikan || '')}</strong></td></tr>
             <tr><th>NIP / Jabatan</th><td>${escHtml(d.nip || '-')} / ${escHtml(d.jabatan || '-')}</td></tr>
@@ -2030,15 +2030,15 @@
             <tr><th>Rencana Plafon &amp; Tenor</th><td><strong>${fmtRp(d.jumlahKredit)}</strong> (${escHtml(d.jangkaWaktu || '-')} Bulan)</td></tr>
           </table>
 
-          <p style="font-size:9.5pt; margin-bottom:14px;">
+          <p style="font-size:8.4pt; margin-bottom:10px; line-height:1.3;">
             Menerangkan bahwa yang bersangkutan benar aktif bertugas, memiliki kinerja/integritas yang baik, serta diberikan rekomendasi untuk mengajukan fasilitas kredit pada <strong>PT. Bank Sulteng Cabang Buol</strong> sesuai ketentuan dan pemotongan/pembayaran angsuran yang berlaku.
           </p>
 
-          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
-            <div style="width:55%; text-align:center; font-size:9.5pt;">
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <div style="width:55%; text-align:center; font-size:8.5pt; page-break-inside:avoid; break-inside:avoid;">
               <div>Buol, ${escHtml(tglCetak)}</div>
               <div>${escHtml(d.jabatanPimpinan || 'Kepala Instansi / Pimpinan')},</div>
-              <div style="font-size:8pt; color:#64748b; margin-top:4px;">(Cap Instansi &amp; Materai Rp 10.000,-)</div>
+              <div style="font-size:7.5pt; color:#64748b; margin-top:2px;">(Cap Instansi &amp; Materai Rp 10.000,-)</div>
               <div class="doc-sig-space"></div>
               <div><strong>( ${escHtml(d.namaPimpinan || '................................')} )</strong></div>
               <div>NIP. ${escHtml(d.nipPimpinan || '........................')}</div>
@@ -2092,7 +2092,7 @@
           ${buildDocHeader(app.id, 7, 'PERSETUJUAN & PERMINTAAN INFORMASI DEBITUR (SLIK OJK)')}
           <div class="doc-title">Lembar Persetujuan Permintaan Informasi Debitur (SLIK OJK)</div>
 
-          <p style="font-size:9.5pt; margin-bottom:10px;">
+          <p style="font-size:8.5pt; margin-bottom:7px; line-height:1.3;">
             Berdasarkan ketentuan Otoritas Jasa Keuangan mengenai Sistem Layanan Informasi Keuangan (SLIK), saya yang bertanda tangan di bawah ini memberikan persetujuan kepada <strong>PT. Bank Pembangunan Daerah Sulawesi Tengah Cabang Buol</strong> untuk memperoleh dan memanfaatkan Informasi Debitur (iDeb) atas nama saya:
           </p>
 
@@ -2105,7 +2105,7 @@
             <tr><th>Alamat Domisili</th><td>${escHtml(d.alamatSekarang || '-')}</td></tr>
           </table>
 
-          <p style="font-size:9pt; color:#334155; margin-bottom:12px;">
+          <p style="font-size:8pt; color:#334155; margin-bottom:8px;">
             Persetujuan ini diberikan untuk keperluan analisis kelayakan fasilitas kredit, pengelolaan risiko, dan pemenuhan ketentuan perbankan yang berlaku.
           </p>
 
@@ -2143,7 +2143,7 @@
             <tr><th>Catatan Verifikator / Analis</th><td>${escHtml(app.catatanPetugas || '-')}</td></tr>
           </table>
 
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-top:18px; font-size:9pt;">
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:10px; font-size:8.3pt; page-break-inside:avoid; break-inside:avoid;">
             <div class="doc-sig-box">
               <div>Yang Menerima Berkas,</div>
               <div class="doc-sig-space"></div>
